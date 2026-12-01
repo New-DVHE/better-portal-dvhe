@@ -1,0 +1,55 @@
+# Better Portal DVHE
+
+Une refonte personnelle et non officielle du portail étudiant De Vinci (my.devinci.fr), sous forme d’extension de navigateur. Elle n’est ni réalisée ni approuvée par De Vinci Higher Education.
+
+[English version](README.md) · Documentation complète : [extension/README.fr.md](extension/README.fr.md)
+
+## Installation
+
+Téléchargez la dernière version sur la page **[Releases](https://github.com/WooDPlank06/better-portal-dvhe/releases/latest)**.
+
+| Navigateur | Installation | Mises à jour |
+|---|---|---|
+| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sur Mac, avec Homebrew | `brew install WooDPlank06/better-portal/better-portal-dvhe`, puis `better-portal-dvhe setup` (voir plus bas) | Toutes seules, avec `better-portal-dvhe autoupdate on` |
+| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sans Homebrew | Décompressez `Better-Portal-DVHE-Alpha.zip`, puis le zip `-chrome` qu’il contient, et chargez ce dossier : `chrome://extensions` → *Mode développeur* → *Charger l’extension non empaquetée* | L’extension vous prévient quand une nouvelle version sort et la télécharge ; le programme de mise à jour de son dossier l’installe |
+| **Firefox, Zen** | Ouvrez `Better-Portal-DVHE-Alpha-firefox-signed.xpi` depuis la release (signé par Mozilla) | Toutes seules (Firefox consulte ce dépôt) |
+| **Safari** | Chargez la version Chrome, puis lancez `Make Safari app.command` dans son dossier (Xcode nécessaire) | Mettez le dossier à jour, puis relancez le script |
+
+### Avec Homebrew (Mac)
+
+```bash
+brew install WooDPlank06/better-portal/better-portal-dvhe
+```
+
+Indiquez ensuite le dossier utilisé par votre navigateur :
+
+- **Vous utilisez déjà l’extension :** donnez son dossier actuel, pour garder toutes vos données (réglages, résumés IA, événements, sauvegarde du jeu) :
+  ```bash
+  better-portal-dvhe setup "/chemin/vers/le/dossier/de/l-extension"
+  ```
+  (Sur `chrome://extensions`, *Détails* indique le dossier à côté de *Chargée depuis*.)
+- **Nouvelle installation :** `better-portal-dvhe setup` crée un dossier dans *Application Support* et explique comment le charger une fois.
+
+Puis, pour des mises à jour sans rien faire :
+
+```bash
+better-portal-dvhe autoupdate on      # chaque jour à 9:07 et à l’ouverture de session
+```
+
+Autres commandes : `better-portal-dvhe update` (maintenant), `better-portal-dvhe status`, `better-portal-dvhe autoupdate off`. Après un simple `brew upgrade`, lancez `better-portal-dvhe sync`.
+
+**Ne supprimez pas l’extension de votre navigateur pour la mettre à jour** : cela efface ses données.
+
+## Sécurité et confidentialité
+
+- Chaque version est signée avec la clé privée du développeur, qui ne quitte jamais son ordinateur. Homebrew, les scripts de mise à jour et l’outil de publication vérifient cette signature avant toute installation : une version modifiée par quelqu’un d’autre est refusée.
+- Une fois par jour, l’extension télécharge [`latest.json`](latest.json) depuis ce dépôt pour savoir s’il y a une nouvelle version (désactivable dans *Paramètres → Mettre à jour l’extension*). Rien sur vous n’est envoyé ; GitHub voit votre adresse IP, comme n’importe quel site.
+- Vos données du portail restent dans votre navigateur.
+
+## Pour le développeur : publier une version
+
+1. Mettez le nouveau `Better-Portal-DVHE-Alpha.zip` (et éventuellement les fichiers du jeu et `release-notes.md` / `release-notes.fr.md`) dans `~/Downloads`.
+2. Facultatif, pour Firefox : `tools/sign-firefox.sh` (clés d’API Mozilla nécessaires, voir le script).
+3. `tools/release.sh` : vérifie les signatures, crée la release GitHub, met à jour `latest.json`, `firefox-updates.json` et la formule Homebrew, et pousse les deux dépôts.
+
+Nécessite le CLI GitHub (`brew install gh`, `gh auth login`) et le tap cloné à côté de ce dépôt (`../homebrew-better-portal`).

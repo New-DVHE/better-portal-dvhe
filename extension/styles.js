@@ -698,6 +698,9 @@ html,body{margin:0;background:#F4F5F3;overflow-x:clip}
 /* dialogs stay readable over a wallpaper: almost solid, the wallpaper only a hint behind */
 #fs.fs-wall .fs-dialog{background:rgba(255,255,255,.97)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 #fs.fs-wall[data-theme=dark] .fs-dialog{background:rgba(24,29,33,.97)!important}
+/* menus open over the page's text: almost opaque, so what's behind can't be read through them */
+#fs.fs-wall .fs-dd .fs-ddmenu{background:rgba(255,255,255,.97)!important;border-color:rgba(0,0,0,.08)!important;box-shadow:0 14px 36px rgba(20,35,45,.24)}
+#fs.fs-wall[data-theme=dark] .fs-dd .fs-ddmenu{background:rgba(24,29,33,.97)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:0 14px 36px rgba(0,0,0,.5)}
 #fs.fs-wall .fs-pop{background:rgba(10,15,20,.6)}
 #fs.fs-wall .fs-card,#fs.fs-wall .fs-stat,#fs.fs-wall .fs-quick,#fs.fs-wall .fs-ddmenu,#fs.fs-wall .fs-toast,#fs.fs-wall .fs-drawer,#fs.fs-wall .fs-head,#fs.fs-wall .fs-afilter,#fs.fs-wall .fs-nbar,#fs.fs-wall .fs-aibar,#fs.fs-wall .fs-setgroup,#fs.fs-wall .fs-tabbar,#fs.fs-wall .fs-foot,#fs.fs-wall .fs-skinned{-webkit-backdrop-filter:blur(var(--glass-b)) saturate(1.4);backdrop-filter:blur(var(--glass-b)) saturate(1.4)}
 #fs.fs-wall .fs-card,#fs.fs-wall .fs-stat{box-shadow:0 10px 30px rgba(0,0,0,.08)}

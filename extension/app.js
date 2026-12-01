@@ -1559,12 +1559,12 @@ window.FS_LS.ready.then(function () { try {
   const myVersion = () => { try { return chrome.runtime.getManifest().version; } catch (e) { return '?'; } };
   const updBody = () => '<div class="fs-row"><span class="fs-muted">' + T('You have version') + ' <b>' + esc(myVersion()) + '</b>. ' + T('To update, put the new version in the extension’s folder (a script does it for you on Windows and Mac): the extension notices it and restarts by itself. The updater shows how.') + '</span>'
     + '<button type="button" class="fs-btn" data-openupd>' + T('Update the extension') + '</button></div>'
-    + (ghReady() ? '<div class="fs-row"><span class="fs-muted">' + T('Once a day, look on GitHub for a new version and tell me (it only downloads a small file listing the latest version; nothing about you is sent).') + '</span><button type="button" role="switch" class="fs-switch" id="fs-ghsw" aria-checked="' + (settings.ghcheck !== false) + '" aria-label="' + esc(T('Look for new versions')) + '"><i></i></button></div>'
+    + (ghReady() ? '<div class="fs-row"><span class="fs-muted">' + T('Once a week, look on GitHub for a new version and tell me (it only downloads a small file listing the latest version; nothing about you is sent). Check now looks right away.') + '</span><button type="button" role="switch" class="fs-switch" id="fs-ghsw" aria-checked="' + (settings.ghcheck !== false) + '" aria-label="' + esc(T('Look for new versions')) + '"><i></i></button></div>'
       + '<div class="fs-row"><span class="fs-muted" id="fs-ghres" aria-live="polite"></span><button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-ghnow>' + T('Check now') + '</button></div>' : '');
 
   // ---------- New versions on GitHub ----------
-  // The build writes the repository's name here (github.conf). Once a day the extension downloads latest.json from
-  // it (a few hundred bytes, no cookies, nothing sent) and, when there's a newer version, Mallow says so with a
+  // The build writes the repository's name here (github.conf). The extension downloads latest.json from
+  // it once a week (a few hundred bytes, no cookies, nothing sent) and, when there's a newer version, Mallow says so with a
   // download link. Installing still goes through the signed updaters (or Homebrew, or Firefox's own updates).
   const GH_REPO = 'WooDPlank06/better-portal-dvhe';
   const ghReady = () => HAS_EXT && /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(GH_REPO) && !/^YOUR-/.test(GH_REPO);
@@ -1574,7 +1574,7 @@ window.FS_LS.ready.then(function () { try {
   // links are only kept when they point into this repository on GitHub
   const ghUrl = u => typeof u === 'string' && u.startsWith('https://github.com/' + GH_REPO + '/') && u.length < 400 ? u : '';
   async function ghLatest(force) {
-    const st = (await store.get('fs.gh')) || {}, day = new Date().toDateString();
+    const st = (await store.get('fs.gh')) || {}, day = 'w' + (+mondayOf(new Date(new Date().setHours(0, 0, 0, 0))));   // one check a week
     if (!force && st.day === day) return st;
     let L = null;
     try {

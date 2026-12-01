@@ -46,6 +46,10 @@ Autres commandes : `better-portal-dvhe update` (maintenant), `better-portal-dvhe
 - Une fois par jour, l’extension télécharge [`latest.json`](latest.json) depuis ce dépôt pour savoir s’il y a une nouvelle version (désactivable dans *Paramètres → Mettre à jour l’extension*). Rien sur vous n’est envoyé ; GitHub voit votre adresse IP, comme n’importe quel site.
 - Vos données du portail restent dans votre navigateur.
 
+## Licence
+
+Le code propre à Better Portal DVHE est sous [licence MIT](LICENSE). Il inclut des composants tiers sous leurs propres licences (WebLLM et Apache TVM sous Apache 2.0, les polices Inter et Space Grotesk sous SIL Open Font License, et quelques petites bibliothèques) : voir [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). La licence ne couvre pas le nom ni les logos De Vinci, qui appartiennent à De Vinci Higher Education.
+
 ## Pour le développeur : publier une version
 
 1. Mettez le nouveau `Better-Portal-DVHE-Alpha.zip` (et éventuellement les fichiers du jeu et `release-notes.md` / `release-notes.fr.md`) dans `~/Downloads`.

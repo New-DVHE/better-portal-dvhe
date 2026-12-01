@@ -643,7 +643,31 @@ window.FS_LS.ready.then(function () { try {
   });
   // ---- Validate my presence, from the "Next class" widget. The extension opens the class's attendance record page
   // out of sight, finds the portal's own validation button and, only after you confirm you're attending, presses it.
+  // classes already signed: remembered for 2 days (so the button doesn't come back on the next page), whether the
+  // presence was validated here or elsewhere (phone, the portal itself: see presPrecheck)
   const presDone = {};
+  const PRES_KEY = 'fs.presDone';
+  async function presLoad() { const d = (await store.get(PRES_KEY)) || {}, now = Date.now(); let gone = false; Object.keys(d).forEach(k => { if (now - d[k] > 2 * 864e5) { delete d[k]; gone = true; } else presDone[k] = true; }); if (gone) store.set(PRES_KEY, d); return d; }
+  async function presMark(url) { presDone[url] = true; if (!HAS_EXT) return; const d = (await store.get(PRES_KEY)) || {}; d[url] = Date.now(); await store.set(PRES_KEY, d); }
+  // Before showing "Validate my presence", look at the class's attendance record quietly (the same page the button
+  // opens, read only, nothing pressed): if the presence is already validated, the button gives way to "Presence
+  // validated". One class at a time; each record is looked at once every 5 minutes at most.
+  const presSeen = {};
+  let presBusy = false, presT = 0;
+  async function presPrecheck() {
+    if (presBusy) return; presBusy = true;
+    try {
+      for (;;) {
+        const b = [...document.querySelectorAll('[data-presence]')].find(x => { const u = x.getAttribute('data-presence'); return !presDone[u] && !(presSeen[u] && Date.now() - presSeen[u] < 5 * 60e3); });
+        if (!b) break;
+        const url = b.getAttribute('data-presence'); presSeen[url] = Date.now();
+        if (!/^\/|^https:\/\/my\.devinci\.fr\//.test(url)) continue;
+        const fr = await presFrame(url), info = presInspect(fr.doc); fr.f.remove();
+        if (info.state === 'done') { await presMark(url); presChips(url); lanternCoin(url); }
+      }
+    } finally { presBusy = false; }
+  }
+  const presWatch = () => { clearTimeout(presT); presT = setTimeout(() => { presPrecheck().catch(() => {}); }, 600); };
   function presRow(n, c) {
     if (!n || !c.attendance || !sameDay(n.start, c.now)) return null;
     const t = hm(n.start).replace(/\D/g, '');
@@ -716,7 +740,7 @@ window.FS_LS.ready.then(function () { try {
     const openRec = '<a class="fs-btn fs-btn-ghost" href="' + esc(url) + '">' + T('Open the attendance record') + '</a>';
     if (info.state !== 'open') {
       fr.f.remove();
-      if (info.state === 'done') { presDone[url] = true; presChips(url); lanternCoin(url); }
+      if (info.state === 'done') { presMark(url); presChips(url); lanternCoin(url); }
       box(esc(T(info.state === 'done' ? 'Your presence is already recorded' : info.state === 'unknown' ? 'Couldn’t open the attendance record' : 'Validation isn’t open')),
         info.msg ? '<p class="fs-presmsg' + (info.kind === 'success' ? ' fs-ok' : '') + '">' + esc(info.msg) + '</p>' : '<p class="fs-muted">' + esc(T(info.state === 'unknown' ? (fr.timeout ? 'The attendance record took too long to load. Open it to validate there.' : 'You may be signed out of the portal. Open the record to check.') : 'The teacher hasn’t opened attendance for this class yet, or it’s closed. Try again later, or open the record.')) + '</p>',
         openRec + '<button type="button" class="fs-btn fs-btn-ghost" data-close>' + T('Close') + '</button>');
@@ -740,7 +764,7 @@ window.FS_LS.ready.then(function () { try {
       presenceStart.busy = true; go.disabled = true; go.innerHTML = '<span class="fs-spin" aria-hidden="true"></span>' + esc(T('Validating…'));
       const res = await presPress(fr, info, vals);
       presenceStart.busy = false; obs.disconnect(); cleanup();
-      if (res.ok) { presDone[url] = true; closePop(); presChips(url); lanternCoin(url); toast('<b>' + ic('check', 18) + ' ' + esc(T('Presence validated')) + '</b><p>' + esc(title) + (res.msg ? ' · ' + esc(res.msg) : '') + '</p>', 7000); }
+      if (res.ok) { presMark(url); closePop(); presChips(url); lanternCoin(url); toast('<b>' + ic('check', 18) + ' ' + esc(T('Presence validated')) + '</b><p>' + esc(title) + (res.msg ? ' · ' + esc(res.msg) : '') + '</p>', 7000); }
       else box(esc(T('Couldn’t confirm your presence')), '<p class="fs-presmsg">' + esc(res.msg || T('The portal didn’t confirm it. Open the attendance record to check, and validate there if needed.')) + '</p>', openRec + '<button type="button" class="fs-btn fs-btn-ghost" data-close>' + T('Close') + '</button>');
     });
   }
@@ -2910,6 +2934,9 @@ window.FS_LS.ready.then(function () { try {
     i18nStart();
     setTimeout(() => { dailyUpdate().catch(e => console.warn('daily update', e)); }, 1500);
     setTimeout(classReminders, 2500);
+    // validated classes from earlier pages, then a quiet look at any "Validate my presence" button that appears
+    presLoad().then(d => { if (Object.keys(d).length) document.querySelectorAll('[data-presence]').forEach(b => { if (presDone[b.getAttribute('data-presence')]) b.outerHTML = presChip(); }); }).catch(() => {});
+    new MutationObserver(() => { if (document.querySelector('[data-presence]')) presWatch(); }).observe(document.getElementById('fs') || document.body, { childList: true, subtree: true });
     setTimeout(() => { ghCheck().catch(() => {}); }, 6000);
     drawMenus();
     F.dashboard().then(d => { const a = $('#fs-avatar'); a.textContent = initials(d.name); a.setAttribute('aria-label', d.name + ' · my account'); a.title = d.name; }).catch(() => {});

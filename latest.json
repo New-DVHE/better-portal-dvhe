@@ -1,10 +1,10 @@
 {
-  "version": "1.65.4",
-  "published": "2026-12-01T17:39:06Z",
-  "notes": "Dropdown menus are now almost opaque over wallpapers, so the page behind no longer shows through.",
-  "notes_fr": "Les menus déroulants sont maintenant presque opaques sur les fonds d’écran : la page derrière ne transparaît plus.",
-  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.4/Better-Portal-DVHE-Alpha.zip",
-  "sha256": "8bb3055c797f672cdd6f3dd83a3fe88bfe0fc2802e2ec4f900c8b9a61bffa02c",
+  "version": "1.65.5",
+  "published": "2026-12-01T18:17:10Z",
+  "notes": "The Validate my presence button no longer appears for a class whose presence is already validated (here, on your phone or on the portal).",
+  "notes_fr": "Le bouton Valider ma présence n’apparaît plus pour un cours dont la présence est déjà validée (ici, sur votre téléphone ou sur le portail).",
+  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.5/Better-Portal-DVHE-Alpha.zip",
+  "sha256": "da682bdd1a83f11927b6ece8d17a29c8984d101a0345bb3512e8806d657132e2",
   "xpi": "",
-  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.4"
+  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.5"
 }

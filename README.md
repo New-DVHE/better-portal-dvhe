@@ -18,7 +18,7 @@ Download the latest version from the **[Releases](https://github.com/WooDPlank06
 ### With Homebrew (Mac)
 
 ```bash
-brew install WooDPlank06/better-portal/better-portal-dvhe
+brew install WooDPlank06/better-portal-dvhe
 ```
 
 Then tell it which folder your browser uses:

@@ -228,6 +228,7 @@ The Windows script runs with PowerShell's *Bypass* setting for that one window o
 |---|---|
 | `manifest.json` | Extension definition (name *Better Portal DVHE Alpha*). The `-firefox` build has the Firefox version (background script instead of service worker, Firefox id). |
 | `store.js` | Keeps the extension's data in its own storage (not in the portal's), and moves old data there once. |
+| `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | The MIT License for Better Portal DVHE's own code, and the licences of the third-party parts it includes (WebLLM, Apache TVM, fonts, small libraries). |
 | `fonts.js`, `OFL.txt` | Inter and Inter Display, plus Space Grotesk for the Minimal style, built in (no Google Fonts), and their licence. |
 | `content.js`, `app.js`, `styles.js` | The new interface and its styles. |
 | `data.js` | Reads data from my.devinci.fr. |

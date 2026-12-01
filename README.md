@@ -18,7 +18,7 @@ Download the latest version from the **[Releases](https://github.com/WooDPlank06
 ### With Homebrew (Mac)
 
 ```bash
-brew install woodplank06/better-portal/better-portal-dvhe
+brew install WooDPlank06/better-portal/better-portal-dvhe
 ```
 
 Then tell it which folder your browser uses:
@@ -33,7 +33,7 @@ Then tell it which folder your browser uses:
 Then, to update with no action at all:
 
 ```bash
-better-portal-dvhe autoupdate on      # every day at 9:07 and when you log in
+better-portal-dvhe autoupdate on      # every Monday at 9:07; 'better-portal-dvhe update' any time for sooner
 ```
 
 Other commands: `better-portal-dvhe update` (now), `better-portal-dvhe status`, `better-portal-dvhe autoupdate off`. After a plain `brew upgrade`, run `better-portal-dvhe sync`.
@@ -43,7 +43,7 @@ Other commands: `better-portal-dvhe update` (now), `better-portal-dvhe status`, 
 ## Security and privacy
 
 - Every build is signed with the developer's private key, which never leaves the developer's computer. Homebrew, the update scripts and the release tool all check that signature before installing anything: a build changed by someone else is refused.
-- Once a day the extension downloads [`latest.json`](latest.json) from this repository to see whether there's a new version (you can turn this off in *Settings → Update the extension*). Nothing about you is sent; GitHub sees your IP address, as with any website.
+- Once a week the extension downloads [`latest.json`](latest.json) from this repository to see whether there's a new version (you can turn this off in *Settings → Update the extension*). Nothing about you is sent; GitHub sees your IP address, as with any website.
 - Your portal data stays in your browser.
 
 ## Licence

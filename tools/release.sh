@@ -36,7 +36,7 @@ base="https://github.com/$OWNER/$REPO/releases/download/v$ver"
 sha=$(shasum -a 256 "$zip" | cut -d' ' -f1)
 first_line() { [ -f "$1" ] && sed -n '/[^[:space:]]/{s/^[#*-] *//;p;q;}' "$1" | cut -c1-300 | sed 's/\\/\\\\/g; s/"/\\"/g' || true; }
 xpi=""; [ -f "$dir/Better-Portal-DVHE-Alpha-firefox-signed.xpi" ] && xpi="$base/Better-Portal-DVHE-Alpha-firefox-signed.xpi"
-# what the extension reads once a day
+# what the extension reads once a week (or when you press Check now)
 cat > "$here/latest.json" <<EOF
 {
   "version": "$ver",
@@ -65,4 +65,4 @@ sed -i.bak -e "s|releases/download/v[0-9.]*/|releases/download/v$ver/|" -e "s|^ 
 git -C "$tap" add Formula/better-portal-dvhe.rb
 git -C "$tap" diff --cached --quiet || git -C "$tap" commit -qm "better-portal-dvhe $ver"
 git -C "$tap" push -q
-echo "Done: version $ver is on GitHub. Extensions will see it within a day; Homebrew users get it with 'better-portal-dvhe update' (or automatically)."
+echo "Done: version $ver is on GitHub. Extensions see it within a week (or right away with Check now); Homebrew users get it with 'better-portal-dvhe update' (or automatically)."

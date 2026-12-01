@@ -33,7 +33,7 @@ Indiquez ensuite le dossier utilisé par votre navigateur :
 Puis, pour des mises à jour sans rien faire :
 
 ```bash
-better-portal-dvhe autoupdate on      # chaque jour à 9:07 et à l’ouverture de session
+better-portal-dvhe autoupdate on      # chaque lundi à 9:07 ; 'better-portal-dvhe update' à tout moment pour plus tôt
 ```
 
 Autres commandes : `better-portal-dvhe update` (maintenant), `better-portal-dvhe status`, `better-portal-dvhe autoupdate off`. Après un simple `brew upgrade`, lancez `better-portal-dvhe sync`.
@@ -43,7 +43,7 @@ Autres commandes : `better-portal-dvhe update` (maintenant), `better-portal-dvhe
 ## Sécurité et confidentialité
 
 - Chaque version est signée avec la clé privée du développeur, qui ne quitte jamais son ordinateur. Homebrew, les scripts de mise à jour et l’outil de publication vérifient cette signature avant toute installation : une version modifiée par quelqu’un d’autre est refusée.
-- Une fois par jour, l’extension télécharge [`latest.json`](latest.json) depuis ce dépôt pour savoir s’il y a une nouvelle version (désactivable dans *Paramètres → Mettre à jour l’extension*). Rien sur vous n’est envoyé ; GitHub voit votre adresse IP, comme n’importe quel site.
+- Une fois par semaine, l’extension télécharge [`latest.json`](latest.json) depuis ce dépôt pour savoir s’il y a une nouvelle version (désactivable dans *Paramètres → Mettre à jour l’extension*). Rien sur vous n’est envoyé ; GitHub voit votre adresse IP, comme n’importe quel site.
 - Vos données du portail restent dans votre navigateur.
 
 ## Licence

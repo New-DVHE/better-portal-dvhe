@@ -1,0 +1,5 @@
+# never publish signing keys
+*.pem
+!tools/update-key.pub.pem
+keys/
+.DS_Store

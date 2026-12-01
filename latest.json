@@ -1,10 +1,10 @@
 {
-  "version": "1.65.3",
-  "published": "",
-  "notes": "Automatic updates now run once a week (Homebrew: Monday 9:07; the extension checks GitHub weekly). Check now and better-portal-dvhe update still work any time.",
-  "notes_fr": "Les mises à jour automatiques passent à une fois par semaine (Homebrew : lundi 9:07 ; l’extension consulte GitHub chaque semaine). « Vérifier maintenant » et better-portal-dvhe update marchent toujours à tout moment.",
-  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.3/Better-Portal-DVHE-Alpha.zip",
-  "sha256": "4397e7f42cd1c591fcb64c440d65443a369fc9150677b0f40691243509ccd736",
+  "version": "1.65.4",
+  "published": "2026-12-01T17:39:06Z",
+  "notes": "Dropdown menus are now almost opaque over wallpapers, so the page behind no longer shows through.",
+  "notes_fr": "Les menus déroulants sont maintenant presque opaques sur les fonds d’écran : la page derrière ne transparaît plus.",
+  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.4/Better-Portal-DVHE-Alpha.zip",
+  "sha256": "8bb3055c797f672cdd6f3dd83a3fe88bfe0fc2802e2ec4f900c8b9a61bffa02c",
   "xpi": "",
-  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.3"
+  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.4"
 }

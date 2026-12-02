@@ -1,10 +1,10 @@
 {
-  "version": "1.65.8",
+  "version": "1.65.9",
   "published": "",
-  "notes": "Funky wallpapers: big animated pictures (over about 2 MB) now show and move instead of leaving the previous wallpaper. The online Funky Pack Maker also keeps animated WebP and PNG pictures animated.",
-  "notes_fr": "Fonds Funky : les grandes images animées (plus d’environ 2 Mo) s’affichent et bougent au lieu de laisser l’ancien fond d’écran. Le Créateur de pack Funky en ligne garde aussi les images WebP et PNG animées.",
-  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.8/Better-Portal-DVHE-Alpha.zip",
-  "sha256": "774fbfbe929dc6c19d093dc9319d32faba830b37a4541cd07ced144ff4fc3f16",
+  "notes": "Campus news: identical or near-identical posts sent to several communities in the same language now appear once, with a label for each community they were posted in. Copies with different dates or numbers (session 1 / session 2) stay separate.",
+  "notes_fr": "Actus du campus : les publications identiques ou presque, envoyées dans plusieurs communautés dans la même langue, n’apparaissent plus qu’une fois, avec une étiquette pour chaque communauté. Les copies avec des dates ou des chiffres différents (session 1 / session 2) restent séparées.",
+  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.9/Better-Portal-DVHE-Alpha.zip",
+  "sha256": "aecee3e57a8bc0f0480ad3228f9aab138c9f17b8aedbb4fd6dbca055cea80676",
   "xpi": "",
-  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.8"
+  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.9"
 }

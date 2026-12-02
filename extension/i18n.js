@@ -365,7 +365,7 @@
     'Refresh from Viva Engage': 'Actualiser depuis Viva Engage', 'Search posts': 'Rechercher des publications', 'Community': 'Communauté', 'Not loaded yet': 'Pas encore chargé',
     'Loading saved posts…': 'Chargement des publications enregistrées…', 'Reading your Viva Engage communities… (a background tab opens for a moment)': 'Lecture de vos communautés Viva Engage… (un onglet s’ouvre en arrière-plan un instant)',
     'Announcement': 'Annonce', 'Past': 'Passé', 'Show original': 'Afficher l’original', 'Hide original': 'Masquer l’original', 'Latest replies': 'Dernières réponses', 'No replies': 'Aucune réponse',
-    'Open in Viva Engage ↗': 'Ouvrir dans Viva Engage ↗', 'Also posted in French ↗': 'Aussi publié en français ↗', 'Also posted in English ↗': 'Aussi publié en anglais ↗',
+    'Open in Viva Engage ↗': 'Ouvrir dans Viva Engage ↗', 'Also posted in French ↗': 'Aussi publié en français ↗', 'Also posted here': 'Aussi publié ici', 'Also posted in English ↗': 'Aussi publié en anglais ↗',
     'AI summary': 'Résumé IA', 'Opening lines': 'Premières lignes', 'Full post': 'Publication complète', 'Summarizing…': 'Résumé en cours…',
     'Written by the AI on this computer and checked against the post: sentences with names, numbers, dates or links not found in the post are removed.': 'Écrit par l’IA sur cet ordinateur et vérifié par rapport à la publication : les phrases contenant des noms, nombres, dates ou liens absents de la publication sont supprimées.',
     'The first lines of the post, word for word.': 'Les premières lignes de la publication, mot pour mot.', 'Short post, shown in full.': 'Publication courte, affichée en entier.',

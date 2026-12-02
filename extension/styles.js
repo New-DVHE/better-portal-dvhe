@@ -111,6 +111,7 @@ html,body{margin:0;background:#F4F5F3;overflow-x:clip}
 #fs .fs-btn:disabled{opacity:.45;cursor:not-allowed}
 .fs-chip{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .fs-chip-n{background:var(--hover);color:var(--ink2)}
+a.fs-chip-also{text-decoration:none}a.fs-chip-also:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .fs-chip-ok{background:#E3EFE9;color:#1E4A3B}.fs-chip-bad{background:#F5E3E5;color:#7A1F2B}
 .fs-labels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 

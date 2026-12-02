@@ -2077,6 +2077,8 @@ window.FS_LS.ready.then(function () { try {
     if (nw._src !== nw.data || nw._lang !== portalLang()) { nw._src = nw.data; nw._lang = portalLang(); nw._all = (nw.data.groups || []).flatMap(g => g.threads.map(t => Object.assign({ community: g.name, communityId: g.id }, t))).sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt)); markTranslations(nw._all); }
     return nw._all;
   };
+  // a merged post belongs to every community it was posted in
+  const inCom = (t, name) => t.community === name || (t._also || []).some(x => x.community === name);
   const liveThreads = () => allThreads().filter(t => !t._dupOf && !isPast(t));
 
   // --- language: the portal's own language decides which version of a translated post is shown
@@ -2111,11 +2113,12 @@ window.FS_LS.ready.then(function () { try {
     const lang = portalLang(), day0 = new Date(); day0.setHours(0, 0, 0, 0); day0.setDate(day0.getDate() - 1);
     const dk = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     nw.dupQueue = [];
-    list.forEach(t => { delete t._dupOf; delete t._alt; t._lang = postLang(t); t._sig = sigTokens(t); t._days = new Set(postDates(t).hits.filter(h => h.ex && h.d >= day0).map(h => dk(h.d))); });
+    list.forEach(t => { delete t._dupOf; delete t._alt; delete t._also; t._words = wordSet(t); t._lang = postLang(t); t._sig = sigTokens(t); t._days = new Set(postDates(t).hits.filter(h => h.ex && h.d >= day0).map(h => dk(h.d))); });
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j];
-      if (a._dupOf || b._dupOf || (a._lang === b._lang)) continue;   // a 'mixed' (two-language) post can still match a one-language copy
+      if (a._dupOf || b._dupOf) continue;
       if (Math.abs(new Date(a.createdAt) - new Date(b.createdAt)) > 7 * 864e5) continue;
+      if (a._lang === b._lang) { sameLangPair(a, b); continue; }   // a 'mixed' (two-language) post can still match a one-language copy
       let shared = 0; a._sig.forEach(x => { if (b._sig.has(x)) shared++; });
       let days = 0; a._days.forEach(x => { if (b._days.has(x)) days++; });
       const union = a._sig.size + b._sig.size - shared;
@@ -2132,7 +2135,31 @@ window.FS_LS.ready.then(function () { try {
       if (!(strong || v === true)) continue;
       const keep = a._lang === lang ? a : b._lang === lang ? b : a._lang === 'mixed' ? a : b._lang === 'mixed' ? b : a, drop = keep === a ? b : a;
       drop._dupOf = keep.id; keep._alt = { lang: drop._lang, url: drop.url, ai: v === true };
+      if (drop._also) { keep._also = (keep._also || []).concat(drop._also); delete drop._also; }
     }
+  }
+  // The same post in the same language, often sent to several communities (e.g. "A2" and "A2 English Track").
+  // Very similar wording with the same dates and numbers is merged straight away; similar wording with different
+  // dates or numbers (session 1 / session 2 from one template) is merged only if the AI confirms it is the same thing.
+  function wordSet(t) { return new Set(fold((t.title || '') + ' ' + (t.text || '')).replace(/https?:\/\/\S+/g, ' ').match(/[a-z0-9]{3,}/g) || []); }
+  function sameLangPair(a, b) {
+    const A = a._words, B = b._words;
+    let common = 0; A.forEach(w => { if (B.has(w)) common++; });
+    const union = A.size + B.size - common, sim = union ? common / union : 0;
+    const exact = fold(a.title) === fold(b.title) && fold(a.text).replace(/\s+/g, ' ').trim() === fold(b.text).replace(/\s+/g, ' ').trim();
+    if (!exact && (Math.min(A.size, B.size) < 8 || sim < 0.55)) return;
+    const nums = t => [...t._sig].filter(x => x[0] === '#').sort().join(' '), days = t => [...t._days].sort().join(' ');
+    const same = nums(a) === nums(b) && days(a) === days(b);
+    const key = pairKey(a, b), v = nw.dupv[key], strong = exact || (sim >= 0.8 && same);
+    if (!strong && v === undefined) nw.dupQueue.push({ key, a, b });
+    if (!(strong || v === true)) return;
+    // keep the first one posted; the copy's community is shown on it as a second label
+    const keep = new Date(a.createdAt) <= new Date(b.createdAt) ? a : b, drop = keep === a ? b : a;
+    drop._dupOf = keep.id;
+    // a copy that had already absorbed other copies hands them on, so no community label is lost
+    keep._also = (keep._also || []).concat({ community: drop.community, url: drop.url, ai: v === true }, drop._also || []);
+    if (drop._alt && !keep._alt) keep._alt = drop._alt;
+    delete drop._also; delete drop._alt;
   }
   const DUP_PROMPT = 'You compare two posts from a school\'s student communities. Decide whether they announce the same thing: the same event, deadline or piece of information. '
     + 'One may be a translation of the other (French / English), and small details may differ or contain a mistake (for example a wrong end time); that still counts as the same thing. '
@@ -2587,7 +2614,8 @@ window.FS_LS.ready.then(function () { try {
   function postHTML(t) {
     const open = !!nw.open[t.id], s = shownSum(t), past = isPast(t), ev = past ? null : postEvent(t);
     return '<article class="fs-npost' + (t.announcement ? ' fs-nann' : '') + (past ? ' fs-npast' : '') + '">'
-      + '<div class="fs-nmeta"><span class="fs-chip fs-chip-n">' + esc(t.community) + '</span>' + (past ? '<span class="fs-chip">Past</span>' : t.announcement ? '<span class="fs-chip fs-chip-a">Announcement</span>' : '') + (isFollowed(t) ? '<span class="fs-chip fs-chip-f">Following</span>' : '') + (isFlagged(t) ? '<span class="fs-chip fs-chip-flag">' + ic('flagon', 12) + ' ' + esc(T('Flagged')) + '</span>' : '') + '<span class="fs-muted">' + esc(t.by || '') + (t.by ? ' · ' : '') + esc(when(t.createdAt)) + '</span></div>'
+      + '<div class="fs-nmeta"><span class="fs-chip fs-chip-n">' + esc(t.community) + '</span>'
+      + (t._also || []).filter((x, k, l) => x.community !== t.community && l.findIndex(y => y.community === x.community) === k).map(x => '<a class="fs-chip fs-chip-n fs-chip-also" href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + esc(T('Also posted here')) + '">' + esc(x.community) + ' ↗</a>').join('') + (past ? '<span class="fs-chip">Past</span>' : t.announcement ? '<span class="fs-chip fs-chip-a">Announcement</span>' : '') + (isFollowed(t) ? '<span class="fs-chip fs-chip-f">Following</span>' : '') + (isFlagged(t) ? '<span class="fs-chip fs-chip-flag">' + ic('flagon', 12) + ' ' + esc(T('Flagged')) + '</span>' : '') + '<span class="fs-muted">' + esc(t.by || '') + (t.by ? ' · ' : '') + esc(when(t.createdAt)) + '</span></div>'
       + '<h3>' + esc(postTitle(t)) + '</h3>' + sumHTML(t)
       + '<div class="fs-nfoot">' + flagBtn(t) + (s.kind !== 'full' && t.text ? '<button type="button" class="fs-btn fs-btn-ghost fs-btn-s" data-norig="' + esc(t.id) + '" aria-expanded="' + open + '">' + (open ? 'Hide original' : 'Show original') + '</button>' : '')
       + (ev ? calButtons(ev) + '<span class="fs-muted fs-evwhen">' + ic('cal', 14) + esc(evWhen(ev)) + (ev.location ? ' · ' + esc(ev.location) : '') + '</span>' : '')
@@ -2614,9 +2642,9 @@ window.FS_LS.ready.then(function () { try {
     const groups = (nw.data && nw.data.groups) || [];
     const chips = $('#fs-ncoms');
     const live = nw.showPast ? allThreads().filter(t => !t._dupOf) : liveThreads();
-    if (chips) chips.innerHTML = ['All'].concat(groups.filter(g => live.some(t => t.communityId === g.id)).map(g => g.name)).map(c => '<button type="button" class="fs-fchip fs-achip" data-ncom="' + esc(c) + '" aria-pressed="' + (nw.com === c) + '">' + esc(c) + '</button>').join('');
+    if (chips) chips.innerHTML = ['All'].concat(groups.filter(g => live.some(t => t.communityId === g.id || inCom(t, g.name))).map(g => g.name)).map(c => '<button type="button" class="fs-fchip fs-achip" data-ncom="' + esc(c) + '" aria-pressed="' + (nw.com === c) + '">' + esc(c) + '</button>').join('');
     const q = fold(nw.q.trim());
-    const list = live.filter(t => (nw.com === 'All' || t.community === nw.com) && (!q || fold(postTitle(t) + ' ' + t.text + ' ' + t.by + ' ' + t.community).includes(q)));
+    const list = live.filter(t => (nw.com === 'All' || inCom(t, nw.com)) && (!q || fold(postTitle(t) + ' ' + t.text + ' ' + t.by + ' ' + t.community + ' ' + (t._also || []).map(x => x.community).join(' ')).includes(q)));
     const nPast = allThreads().filter(t => !t._dupOf && isPast(t)).length;
     const errs = groups.filter(g => g.error);
     box.innerHTML = (errs.length ? '<p class="fs-muted">Couldn’t read ' + errs.length + ' communit' + (errs.length === 1 ? 'y' : 'ies') + ': ' + esc(errs.map(g => g.name || 'unknown').join(', ')) + '.</p>' : '')

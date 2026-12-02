@@ -4,6 +4,8 @@
   const B = 'M34 94c-13-1-17-20-9-34 11-21 42-32 72-32 34 0 52 19 52 40 0 17-8 26-21 26z';   // loaf body
   const H = 'M56 27c25 0 41 14 41 34 0 21-16 33-41 33S15 82 15 61c0-20 16-34 41-34z';        // head
   const EL = 'M22 46 26 12 50 31z', ER = 'M66 31 88 12 90 46z';                               // ears
+  const FEL = 'M27 39c-1-8 3-13 9-14 6 1 10 4 12 7z', FER = 'M64 32c2-3 6-6 12-7 6 1 10 6 9 14z';   // folded ears (Scottish Fold)
+  const WAVES = [38, 52, 66, 80].map(y => 'M74 ' + y + 'q6-5 12 0t12 0t12 0t12 0t12 0').join('');
   const T = 'M132 89c13 1 19-5 16-11-2-4-8-4-10-1';                                            // tail
   const STRIPES = [84, 95, 106, 117, 128].map(x => 'M' + x + ' 30c-3 9-2 18 3 26').join('');
 
@@ -31,6 +33,19 @@
     { id: 'tortie', name: 'Tortoiseshell', note: 'Black and orange', fill: '#2d2422', line: '#120d0c', hi: '#5a4a46', tailColor: '#c86e2c', eye: '#e3b23c', nose: '#8a5a4a', mouth: '#e9d8c8', blush: .3,
       patches: [['b', '#c86e2c', 96, 46, 18, 12, -10], ['b', '#c86e2c', 130, 70, 10, 14, 0], ['b', '#7a4a2a', 112, 60, 14, 10, 20], ['h', '#c86e2c', 34, 46, 12, 10, -10], ['h', '#7a4a2a', 74, 34, 10, 7, 0]] },
     { id: 'sphynx', name: 'Sphynx', note: 'Hairless, pink', fill: '#f0c8b4', line: '#8a5a4c', hi: '#f8dccd', wrinkles: '#c99a86', whiskers: false, eye: '#3a2a24', nose: '#e48f8f', mouth: '#8a5a4c' },
+    { id: 'fold', name: 'Scottish Fold', note: 'Cream, folded ears', fill: '#efd9b8', line: '#7a5a3e', hi: '#fbecd6', fold: true, stripes: '#e0c094', eye: '#c98a2a', nose: '#e8a0a0', mouth: '#7a5a3e' },
+    { id: 'norwegian', name: 'Norwegian Forest Cat', note: 'Brown tabby and white, ear tufts', fill: '#8b6e52', line: '#3a2a1e', hi: '#b8987a', stripes: '#4e3c2a', tufts: true, chest: '#f4efe6', muzzle: '#f4efe6', paws: '#f4efe6', eye: '#c9b04a', nose: '#d9958a', mouth: '#3a2a1e' },
+    { id: 'burmese', name: 'Burmese', note: 'Sable, golden eyes', fill: '#6b4a33', line: '#2e1e14', hi: '#94705a', points: '#4a3222', eye: '#f0c23c', nose: '#5a3a2c', mouth: '#e9d6c6', blush: .3 },
+    { id: 'chartreux', name: 'Chartreux', note: 'Blue-grey, orange eyes', fill: '#8a95a1', line: '#3a414a', hi: '#b2bcc6', eye: '#ec8a24', nose: '#5e6670', mouth: '#e6ebf0', blush: .3 },
+    { id: 'manx', name: 'Manx', note: 'Grey tabby, no tail', fill: '#a6a49e', line: '#45443f', hi: '#cfcdc8', stripes: '#5e5c56', tail: 'none', eye: '#d9b23a', nose: '#c98a86', mouth: '#45443f' },
+    { id: 'snowshoe', name: 'Snowshoe', note: 'Seal point, white face and paws', fill: '#efe3cf', line: '#4d3a2d', hi: '#fff7ea', points: '#5a4130', muzzle: '#ffffff', paws: '#ffffff', eye: '#8fd0fb', nose: '#e8a6a6', mouth: '#4d3a2d' },
+    { id: 'himalayan', name: 'Himalayan', note: 'Flame point, blue eyes', fill: '#f7ecdf', line: '#8a5a3a', hi: '#fffaf3', points: '#d9894a', eye: '#6fbaf0', nose: '#e8988c', mouth: '#8a5a3a' },
+    { id: 'ocicat', name: 'Ocicat', note: 'Chocolate spotted', fill: '#d8b48a', line: '#5a3a1e', hi: '#eed2ae', spots: '#6a4426', eye: '#c9a43a', nose: '#c07a66', mouth: '#5a3a1e' },
+    { id: 'lykoi', name: 'Lykoi', note: 'Black roan, werewolf face', fill: '#6a6764', line: '#1e1c1b', hi: '#9a9692', spine: '#8e8a86', points: '#2e2b29', eye: '#e8c55a', nose: '#3a3634', mouth: '#d6d0ca', blush: .2 },
+    { id: 'cornish', name: 'Cornish Rex', note: 'Lilac, wavy coat', fill: '#d8cbc7', line: '#6a5a56', hi: '#ece2df', waves: '#b9a8a3', eye: '#c9a43a', nose: '#d99aa0', mouth: '#6a5a56' },
+    { id: 'american', name: 'American Shorthair', note: 'Silver classic tabby', fill: '#cfd2d4', line: '#3a3e43', hi: '#eceef0', stripes: '#3f4348', spine: '#7d8288', eye: '#6aa84a', nose: '#c98a8a', mouth: '#3a3e43' },
+    { id: 'van', name: 'Turkish Van', note: 'White, red head and tail', fill: '#f7f4ef', line: '#6a5446', hi: '#ffffff', ears: '#d47a36', tailColor: '#d47a36', eyes: ['#e0a030', '#4a98d4'], nose: '#f0a3a8', mouth: '#6a5446',
+      patches: [['h', '#d47a36', 38, 34, 15, 9, -15], ['h', '#d47a36', 75, 34, 15, 9, 15]] },
     // Special Cats: real cats, drawn in Mallow's style
     { id: 'ponyo', special: true, name: 'Ponyo', note: 'Tabby and white', fill: '#f6f3ee', line: '#3a3634', hi: '#ffffff', ears: '#4a4644', tailColor: '#4a4644', stripes: '#2a2727',
       eye: '#6fb3df', nose: '#eaa7a1', noseSpot: '#c06a2c', mouth: '#3a3634', blush: .35,
@@ -38,7 +53,12 @@
         ['h', '#4a4644', 32, 50, 17, 15, -20], ['h', '#4a4644', 81, 46, 15, 14, 15], ['h', '#4a4644', 40, 33, 15, 8, -10], ['h', '#4a4644', 73, 33, 15, 8, 10]] },
     { id: 'patachon', special: true, name: 'Patachon', note: 'Fluffy cream, ear tufts', fill: '#f1d4ab', line: '#8a5a34', hi: '#fff1dc', tufts: true, tailColor: '#f6dfbf', stripes: '#e2b27c',
       chest: '#fbf1e4', eye: '#a9a64e', nose: '#e9a39a', mouth: '#8a5a34', blush: .3,
-      muzzle: '#fbefdf', patches: [['h', '#e9b47a', 56, 38, 18, 8, 0], ['b', '#e5b682', 112, 44, 28, 14, -8]] }
+      muzzle: '#fbefdf', patches: [['h', '#e9b47a', 56, 38, 18, 8, 0], ['b', '#e5b682', 112, 44, 28, 14, -8]] },
+    // Loki: long-haired blue point with white mittens: cream body shading to taupe along the back, slate-blue mask,
+    // ears and smoky tail, white chest and paws, bright blue eyes, dark grey nose
+    { id: 'loki', special: true, name: 'Loki', note: 'Blue point, white mittens', fill: '#f2ede7', line: '#565a63', hi: '#ffffff',
+      points: '#6c717d', ears: '#555a65', tailColor: '#8f9099', paws: '#ffffff', chest: '#ffffff', spine: '#d8cec4',
+      eye: '#3f8fe6', nose: '#4a4c55', mouth: '#3c3f47', blush: .2 }
   ];
   const byId = id => COATS.find(c => c.id === id) || COATS[0];
 
@@ -51,6 +71,7 @@
     if (c.spine) bodyX += '<path d="M60 36c26-8 56-6 76 14" fill="none" stroke="' + c.spine + '" stroke-width="10" stroke-linecap="round" opacity=".75"/>';
     if (c.spots) bodyX += [[90, 46], [108, 40], [125, 50], [100, 62], [118, 70], [135, 64], [84, 70], [112, 84]].map(p => '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="3.6" ry="2.6" fill="' + c.spots + '"/>').join('');
     if (c.rosettes) bodyX += [[90, 46], [108, 40], [125, 50], [100, 62], [118, 72], [135, 64], [84, 72]].map(p => '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="4.8" ry="3.6" fill="#b07a3a" stroke="' + c.rosettes + '" stroke-width="2.2"/>').join('');
+    if (c.waves) bodyX += '<path d="' + WAVES + '" fill="none" stroke="' + c.waves + '" stroke-width="3" stroke-linecap="round"/>';
     if (c.chest) bodyX += '<ellipse cx="56" cy="96" rx="26" ry="12" fill="' + c.chest + '"/>';
     let headX = pat('h');
     if (c.points) headX += '<ellipse cx="56" cy="71" rx="25" ry="21" fill="' + c.points + '" filter="url(#' + u + 'f)"/>';
@@ -61,7 +82,7 @@
       + '<defs><clipPath id="' + u + 'b"><path d="' + B + '"/></clipPath><clipPath id="' + u + 'h"><path d="' + H + '"/></clipPath>'
       + '<filter id="' + u + 'f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>'
       + '<ellipse cx="80" cy="97" rx="68" ry="5" fill="#000" opacity=".12"/>'
-      + (c.tail === 'bob'
+      + (c.tail === 'none' ? '' : c.tail === 'bob'
         ? '<circle class="mw-tail" cx="146" cy="82" r="8.5" fill="' + tail + '" stroke="' + L + '" stroke-width="2.4"/>'
         : '<path class="mw-tail" d="' + T + '" fill="none" stroke="' + L + '" stroke-width="11" stroke-linecap="round"/><path class="mw-tail" d="' + T + '" fill="none" stroke="' + tail + '" stroke-width="6.4" stroke-linecap="round"/>')
       + '<path d="' + B + '" fill="' + F + '"/>'
@@ -69,8 +90,8 @@
       + '<path d="' + B + '" fill="none" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>'
       + '<path d="M84 36c20-3 41 4 50 19" fill="none" stroke="' + c.hi + '" stroke-width="3" stroke-linecap="round" opacity=".55"/>'
       + '<g class="mw-head">'
-      + '<path d="' + EL + '" fill="' + ear + '" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>'
-      + '<path d="' + ER + '" fill="' + ear + '" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<path d="' + (c.fold ? FEL : EL) + '" fill="' + ear + '" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<path d="' + (c.fold ? FER : ER) + '" fill="' + ear + '" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>'
       + (c.tufts ? '<path d="M26 12l-2-8M26 12l3-7M88 12l2-8M88 12l-3-7" stroke="' + L + '" stroke-width="2" stroke-linecap="round"/>' : '')
       + '<path d="' + H + '" fill="' + F + '"/>'
       + (headX ? '<g clip-path="url(#' + u + 'h)">' + headX + '</g>' : '')

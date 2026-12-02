@@ -44,7 +44,7 @@ Other commands: `better-portal-dvhe update` (now), `better-portal-dvhe status`, 
 
 The Funky wallpapers come as a separate file, so you can make your own with your pictures:
 
-1. Open [`funky-pack-maker/index.html`](funky-pack-maker/index.html) (download it and double-click it, or open the online version if one is linked here).
+1. Open [`funky-pack-maker/index.html`](funky-pack-maker/index.html) ([online](https://woodplank06.github.io/better-portal-dvhe/funky-pack-maker/), or download it and double-click it).
 2. Add your pictures (JPEG, PNG, WebP or animated GIF, up to 24), give each a name, and choose how it fits the screen.
 3. Click **Download the pack** to get `Better-Portal-DVHE-Funky-pack.bpwall`.
 4. In the extension: **Settings → Wallpaper → Funky → Add the Funky pack**.

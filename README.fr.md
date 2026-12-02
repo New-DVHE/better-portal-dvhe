@@ -60,11 +60,3 @@ La page fonctionne entièrement dans votre navigateur : vos images ne sont jamai
 ## Licence
 
 Le code propre à Better Portal DVHE est sous [licence MIT](LICENSE). Il inclut des composants tiers sous leurs propres licences (WebLLM et Apache TVM sous Apache 2.0, les polices Inter et Space Grotesk sous SIL Open Font License, et quelques petites bibliothèques) : voir [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). La licence ne couvre pas le nom ni les logos De Vinci, qui appartiennent à De Vinci Higher Education.
-
-## Pour le développeur : publier une version
-
-1. Mettez le nouveau `Better-Portal-DVHE-Alpha.zip` (et éventuellement les fichiers du jeu et `release-notes.md` / `release-notes.fr.md`) dans `~/Downloads`.
-2. Facultatif, pour Firefox : `tools/sign-firefox.sh` (clés d’API Mozilla nécessaires, voir le script).
-3. `tools/release.sh` : vérifie les signatures, crée la release GitHub, met à jour `latest.json`, `firefox-updates.json` et la formule Homebrew, et pousse les deux dépôts.
-
-Nécessite le CLI GitHub (`brew install gh`, `gh auth login`) et le tap cloné à côté de ce dépôt (`../homebrew-better-portal`).

@@ -58,7 +58,22 @@
     // ears and smoky tail, white chest and paws, bright blue eyes, dark grey nose
     { id: 'loki', special: true, name: 'Loki', note: 'Blue point, white mittens', fill: '#f2ede7', line: '#565a63', hi: '#ffffff',
       points: '#6c717d', ears: '#555a65', tailColor: '#8f9099', paws: '#ffffff', chest: '#ffffff', spine: '#d8cec4',
-      eye: '#3f8fe6', nose: '#4a4c55', mouth: '#3c3f47', blush: .2 }
+      eye: '#3f8fe6', nose: '#4a4c55', mouth: '#3c3f47', blush: .2 },
+    // Maddy: short-haired blue-grey tabby with soft darker stripes, pale chin, yellow-green eyes, pink nose and ears
+    { id: 'maddy', special: true, name: 'Maddy', note: 'Blue-grey tabby, green eyes', fill: '#9ea7b2', line: '#3b424b', hi: '#c6cdd5',
+      stripes: '#717a86', spine: '#848d99', chest: '#b9c0c8', muzzle: '#c2c9d1', eye: '#bcd06c', nose: '#d29a9e', mouth: '#3b424b', blush: .3,
+      patches: [['h', '#727b87', 50, 36, 1.8, 6, -14], ['h', '#727b87', 56, 34, 1.8, 7, 0], ['h', '#727b87', 62, 36, 1.8, 6, 14],
+        ['h', '#7a838f', 30, 62, 5.5, 1.4, -12], ['h', '#7a838f', 82, 62, 5.5, 1.4, 12]] },
+    // Maloo: brown mackerel tabby with bold black stripes, big ears, cream muzzle and chin, pale green eyes, pink nose
+    { id: 'maloo', special: true, name: 'Maloo', note: 'Brown tabby, big ears', fill: '#8e8472', line: '#2c2722', hi: '#b6ab97',
+      stripes: '#2e2924', spine: '#3a342d', tailColor: '#5e5548', chest: '#c8bca6', muzzle: '#e2d6c2', eye: '#b6d58c', nose: '#e6a49c', mouth: '#2c2722', blush: .25,
+      patches: [['h', '#2e2924', 49, 36, 2.4, 7, -14], ['h', '#2e2924', 56, 33, 2.4, 8, 0], ['h', '#2e2924', 63, 36, 2.4, 7, 14],
+        ['h', '#2e2924', 29, 62, 6, 1.6, -12], ['h', '#2e2924', 83, 62, 6, 1.6, 12], ['h', '#3a342d', 31, 70, 5, 1.4, -6], ['h', '#3a342d', 81, 70, 5, 1.4, 6]] },
+    // Bernard: big ginger tabby with soft darker-orange stripes, paler chest and muzzle, ringed tail, yellow-green eyes, pink nose
+    { id: 'bernard', special: true, name: 'Bernard', note: 'Ginger tabby, ringed tail', fill: '#d8803e', line: '#6b3514', hi: '#f2a96a',
+      stripes: '#b35f27', spine: '#bf6a2f', tailColor: '#e7a468', chest: '#eaa76a', muzzle: '#f0b682', eye: '#ccd277', nose: '#e2907f', mouth: '#6b3514', blush: .25,
+      patches: [['h', '#b35f27', 50, 36, 1.9, 6, -14], ['h', '#b35f27', 56, 34, 1.9, 7, 0], ['h', '#b35f27', 62, 36, 1.9, 6, 14],
+        ['h', '#b35f27', 30, 62, 5.5, 1.4, -12], ['h', '#b35f27', 82, 62, 5.5, 1.4, 12]] }
   ];
   const byId = id => COATS.find(c => c.id === id) || COATS[0];
 

@@ -7,7 +7,7 @@
     "Special Cats": "Chats spéciaux",
     "Real cats, drawn the way Mallow is.": "De vrais chats, dessinés comme Mallow.",
     "Tabby and white": "Tigré et blanc",
-    "Fluffy cream, ear tufts": "Crème tout doux, plumets aux oreilles", "Blue point, white mittens": "Blue point, moufles blanches",
+    "Fluffy cream, ear tufts": "Crème tout doux, plumets aux oreilles", "Blue point, white mittens": "Blue point, moufles blanches", "Blue-grey tabby, green eyes": "Tigré gris-bleu, yeux verts", "Brown tabby, big ears": "Tigré brun, grandes oreilles", "Ginger tabby, ringed tail": "Tigré roux, queue annelée",
     "The Outlook tab was closed before it finished. Nothing was changed.": "L’onglet Outlook a été fermé avant la fin. Rien n’a été modifié.",
     "The browser couldn’t open an Outlook tab. Try again.": "Le navigateur n’a pas pu ouvrir d’onglet Outlook. Réessayez.",
     "Outlook reloaded during the add, so it was stopped to avoid a duplicate. Check your calendar.": "Outlook s’est rechargé pendant l’ajout : il a été arrêté pour éviter un doublon. Vérifiez votre calendrier.",

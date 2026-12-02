@@ -1,10 +1,10 @@
 {
-  "version": "1.65.9",
+  "version": "1.65.10",
   "published": "",
-  "notes": "Campus news: identical or near-identical posts sent to several communities in the same language now appear once, with a label for each community they were posted in. Copies with different dates or numbers (session 1 / session 2) stay separate.",
-  "notes_fr": "Actus du campus : les publications identiques ou presque, envoyées dans plusieurs communautés dans la même langue, n’apparaissent plus qu’une fois, avec une étiquette pour chaque communauté. Les copies avec des dates ou des chiffres différents (session 1 / session 2) restent séparées.",
-  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.9/Better-Portal-DVHE-Alpha.zip",
-  "sha256": "aecee3e57a8bc0f0480ad3228f9aab138c9f17b8aedbb4fd6dbca055cea80676",
+  "notes": "Three new Special Cats for Mallow: Maddy, a blue-grey tabby, Maloo, a brown tabby with big ears, and Bernard, a ginger tabby (Settings → Mallow).",
+  "notes_fr": "Trois nouveaux Chats spéciaux pour Mallow : Maddy, une tigrée gris-bleu, Maloo, un tigré brun aux grandes oreilles, et Bernard, un tigré roux (Paramètres → Mallow).",
+  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.10/Better-Portal-DVHE-Alpha.zip",
+  "sha256": "f67fb147fc9e851d4aefb7a86c67001505c30a38062ad1fa0fa44f90c1d34a24",
   "xpi": "",
-  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.9"
+  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.10"
 }

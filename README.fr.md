@@ -40,6 +40,17 @@ Autres commandes : `better-portal-dvhe update` (maintenant), `better-portal-dvhe
 
 **Ne supprimez pas l’extension de votre navigateur pour la mettre à jour** : cela efface ses données.
 
+## Créer votre propre pack Funky
+
+Les fonds d’écran Funky sont dans un fichier séparé, vous pouvez donc faire le vôtre avec vos images :
+
+1. Ouvrez [`funky-pack-maker/index.html`](funky-pack-maker/index.html) (téléchargez-le puis double-cliquez dessus, ou ouvrez la version en ligne si elle est indiquée ici).
+2. Ajoutez vos images (JPEG, PNG, WebP ou GIF animé, jusqu’à 24), nommez-les et choisissez leur cadrage.
+3. Cliquez sur **Télécharger le pack** pour obtenir `Better-Portal-DVHE-Funky-pack.bpwall`.
+4. Dans l’extension : **Paramètres → Fond d’écran → Funky → Ajouter le pack Funky**.
+
+La page fonctionne entièrement dans votre navigateur : vos images ne sont jamais envoyées. Vous pouvez aussi y ouvrir un pack existant pour renommer, ajouter ou retirer des images. N’utilisez que des images que vous avez faites ou que vous avez le droit de partager.
+
 ## Sécurité et confidentialité
 
 - Chaque version est signée avec la clé privée du développeur, qui ne quitte jamais son ordinateur. Homebrew, les scripts de mise à jour et l’outil de publication vérifient cette signature avant toute installation : une version modifiée par quelqu’un d’autre est refusée.

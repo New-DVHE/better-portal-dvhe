@@ -40,6 +40,17 @@ Other commands: `better-portal-dvhe update` (now), `better-portal-dvhe status`, 
 
 **Don't remove the extension from your browser to update it**: that deletes its data.
 
+## Make your own Funky wallpaper pack
+
+The Funky wallpapers come as a separate file, so you can make your own with your pictures:
+
+1. Open [`funky-pack-maker/index.html`](funky-pack-maker/index.html) (download it and double-click it, or open the online version if one is linked here).
+2. Add your pictures (JPEG, PNG, WebP or animated GIF, up to 24), give each a name, and choose how it fits the screen.
+3. Click **Download the pack** to get `Better-Portal-DVHE-Funky-pack.bpwall`.
+4. In the extension: **Settings → Wallpaper → Funky → Add the Funky pack**.
+
+The page runs entirely in your browser: your pictures are never uploaded. You can also open an existing pack in it to rename, add or remove pictures. Only use pictures you made yourself or are allowed to share.
+
 ## Security and privacy
 
 - Every build is signed with the developer's private key, which never leaves the developer's computer. Homebrew, the update scripts and the release tool all check that signature before installing anything: a build changed by someone else is refused.

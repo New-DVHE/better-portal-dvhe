@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Funky Pack Maker · Better Portal DVHE</title>
+<style>
+  :root { --bg:#f6f4f1; --card:#fff; --ink:#1f2328; --mut:#646b73; --line:#e3ded8; --acc:#7b1e2b; --acc2:#9b2a3a; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181b; --card:#1d2227; --ink:#e8eaed; --mut:#9aa3ab; --line:#2e353b; --acc:#d0596a; --acc2:#e06f7f; --bad:#ff8a80; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--acc); color:#fff; padding:18px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; flex:1; }
+  header button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.35); }
+  main { max-width:1040px; margin:0 auto; padding:24px; }
+  .intro { color:var(--mut); margin:0 0 18px; }
+  button, .btn { font:inherit; border-radius:8px; padding:8px 14px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.main { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  button.main:hover { background:var(--acc2); }
+  button:disabled { opacity:.5; cursor:default; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+  .drop { border:2px dashed var(--line); border-radius:14px; padding:28px; text-align:center; color:var(--mut); background:var(--card); margin-bottom:20px; cursor:pointer; }
+  .drop.on { border-color:var(--acc); color:var(--acc); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .pv { aspect-ratio:16/10; background-repeat:no-repeat; background-position:center; }
+  .fields { padding:12px; display:grid; gap:8px; }
+  label { font-size:12px; color:var(--mut); display:grid; gap:3px; }
+  input[type=text] { font:inherit; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  .row { display:flex; gap:8px; align-items:end; }
+  .row > * { flex:1; }
+  select { font:inherit; padding:6px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  input[type=color] { width:100%; height:34px; border:1px solid var(--line); border-radius:6px; background:var(--bg); padding:2px; }
+  .meta { font-size:12px; color:var(--mut); display:flex; justify-content:space-between; align-items:center; }
+  .meta button { padding:4px 10px; font-size:13px; }
+  .status { margin:18px 0 0; color:var(--mut); }
+  .status.bad { color:var(--bad); }
+  .note { margin-top:28px; font-size:13px; color:var(--mut); border-top:1px solid var(--line); padding-top:14px; }
+  .count { margin-left:auto; color:var(--mut); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title">Funky Pack Maker</h1>
+  <button type="button" id="lang">Français</button>
+</header>
+<main>
+  <p class="intro" data-t="intro">Make your own Funky wallpaper pack for Better Portal DVHE. Add pictures, name them, then download the pack and add it in the extension (Settings → Wallpaper → Funky). Everything happens in this page: your pictures are never uploaded.</p>
+  <div class="bar">
+    <button type="button" id="add" class="main" data-t="add">Add pictures</button>
+    <button type="button" id="open" data-t="open">Open an existing pack</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="drop" id="drop" data-t="drop">Drop pictures here (JPEG, PNG, WebP or GIF)</div>
+  <div class="grid" id="grid"></div>
+  <p class="status" id="status"></p>
+  <div class="bar" style="margin-top:12px">
+    <button type="button" id="save" class="main" data-t="save" disabled>Download the pack</button>
+  </div>
+  <p class="note" data-t="note">Only use pictures you made yourself, or ones you are allowed to share. Up to 24 pictures. Large pictures are shrunk to 2400 px. Animated GIFs stay animated, up to about 3 MB each, and hold still when the computer asks for less motion.</p>
+  <input type="file" id="pics" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+  <input type="file" id="pack" accept=".bpwall,.json,application/json" hidden>
+</main>
+<script>
+(() => {
+  'use strict';
+  const MAX_ITEMS = 24, MAX_IMG = 4e6, MAX_STILL = 1e6, MAX_FILE = 16e6, MAX_SIDE = 2400;
+  const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/;
+  const FR = {
+    title: 'Créateur de pack Funky', add: 'Ajouter des images', open: 'Ouvrir un pack existant', save: 'Télécharger le pack',
+    intro: 'Créez votre propre pack de fonds d’écran Funky pour Better Portal DVHE. Ajoutez des images, nommez-les, puis téléchargez le pack et ajoutez-le dans l’extension (Paramètres → Fond d’écran → Funky). Tout se passe dans cette page : vos images ne sont jamais envoyées.',
+    drop: 'Déposez des images ici (JPEG, PNG, WebP ou GIF)',
+    note: 'N’utilisez que des images que vous avez faites vous-même ou que vous avez le droit de partager. Jusqu’à 24 images. Les grandes images sont réduites à 2400 px. Les GIF animés restent animés, jusqu’à environ 3 Mo chacun, et restent fixes quand l’ordinateur demande moins d’animations.',
+    name: 'Nom', nameFr: 'Nom en français (facultatif)', fit: 'Cadrage', cover: 'Remplir l’écran', contain: 'Image entière', color: 'Couleur autour',
+    remove: 'Retirer', animated: 'GIF animé', count: n => n + ' / 24 images',
+    full: 'Le pack est plein (24 images au maximum).', notPic: f => '« ' + f + ' » n’est pas une image utilisable.',
+    gifBig: f => '« ' + f + ' » est trop lourd pour un GIF animé (environ 3 Mo au maximum).',
+    noName: 'Donnez un nom à chaque image.', tooBig: 'Le pack dépasse 16 Mo : retirez ou réduisez quelques images.',
+    badPack: 'Ce fichier n’est pas un pack Funky.', loaded: n => n + ' image(s) chargée(s) depuis le pack.', saved: 'Pack téléchargé. Ajoutez-le dans l’extension : Paramètres → Fond d’écran → Funky.'
+  };
+  const EN = {
+    name: 'Name', nameFr: 'French name (optional)', fit: 'Fit', cover: 'Fill the screen', contain: 'Whole picture', color: 'Colour around',
+    remove: 'Remove', animated: 'Animated GIF', count: n => n + ' / 24 pictures',
+    full: 'The pack is full (24 pictures at most).', notPic: f => '“' + f + '” isn’t a usable picture.',
+    gifBig: f => '“' + f + '” is too big for an animated GIF (about 3 MB at most).',
+    noName: 'Give every picture a name.', tooBig: 'The pack is over 16 MB: remove or shrink a few pictures.',
+    badPack: 'That file isn’t a Funky pack.', loaded: n => n + ' picture(s) loaded from the pack.', saved: 'Pack downloaded. Add it in the extension: Settings → Wallpaper → Funky.'
+  };
+  let lang = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+  const defaults = {};
+  document.querySelectorAll('[data-t]').forEach(el => { defaults[el.dataset.t] = el.textContent; });
+  const L = k => (lang === 'fr' ? FR : EN)[k] || defaults[k];
+  const $ = id => document.getElementById(id);
+  let items = [];
+
+  function status(msg, bad) { const s = $('status'); s.textContent = msg || ''; s.className = 'status' + (bad ? ' bad' : ''); }
+  function slug(s) { return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, '') || 'picture'; }
+  function uniqueId(name, skip) {
+    const base = slug(name); let id = 'funky-' + base, n = 2;
+    while (items.some(i => i !== skip && i.id === id)) { const tail = '-' + n++; id = 'funky-' + base.slice(0, 24 - tail.length).replace(/-+$/, '') + tail; }
+    return id;
+  }
+  const readURL = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  function canvasOf(img, side) {
+    const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+  function hasAlpha(c) {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < d.length; i += 4 * 7) if (d[i] < 250) return true;
+    return false;
+  }
+  function cornerColor(c) {
+    const d = c.getContext('2d').getImageData(0, 0, 1, 1).data;
+    if (d[3] < 128) return '#777777';
+    return '#' + [0, 1, 2].map(i => d[i].toString(16).padStart(2, '0')).join('');
+  }
+  function encode(img, alpha) {
+    // shrink and lower the quality until the picture fits the extension's size limit
+    for (const side of [MAX_SIDE, 1920, 1600, 1280]) {
+      const c = canvasOf(img, side);
+      if (alpha) { const u = c.toDataURL('image/png'); if (u.length < MAX_IMG) return u; const w = c.toDataURL('image/webp', .9); if (w.startsWith('data:image/webp') && w.length < MAX_IMG) return w; continue; }
+      for (const q of [.85, .75, .65]) { const u = c.toDataURL('image/jpeg', q); if (u.length < MAX_IMG) return u; }
+    }
+    return null;
+  }
+  function stillOf(img) {
+    for (const q of [.8, .65, .5]) { const u = canvasOf(img, 1600).toDataURL('image/jpeg', q); if (u.length < MAX_STILL) return u; }
+    return '';
+  }
+  function nameFrom(file) { const n = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim(); return (n.charAt(0).toUpperCase() + n.slice(1)).slice(0, 40); }
+
+  async function addFiles(files) {
+    status('');
+    for (const f of files) {
+      if (items.length >= MAX_ITEMS) { status(L('full'), true); break; }
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { status(L('notPic')(f.name), true); continue; }
+      try {
+        const url = await readURL(f), img = await loadImg(url), probe = canvasOf(img, 64);
+        const item = { id: '', name: nameFrom(f), name_fr: '', fit: 'cover', color: cornerColor(probe), img: '', still: '' };
+        if (f.type === 'image/gif') {
+          if (url.length >= MAX_IMG) { status(L('gifBig')(f.name), true); continue; }
+          item.img = url; item.still = stillOf(img); item.gif = true;
+        } else {
+          item.img = encode(img, (f.type === 'image/png' || f.type === 'image/webp') && hasAlpha(canvasOf(img, 400)));
+          if (!item.img) { status(L('notPic')(f.name), true); continue; }
+        }
+        item.id = uniqueId(item.name);
+        items.push(item);
+      } catch (e) { status(L('notPic')(f.name), true); }
+    }
+    render();
+  }
+
+  function openPack(file) {
+    if (!file || file.size > MAX_FILE) return status(L('badPack'), true);
+    const r = new FileReader();
+    r.onload = () => {
+      let p = null; try { p = JSON.parse(r.result); } catch (e) {}
+      if (!p || p.format !== 'bpdvhe-wallpack' || !Array.isArray(p.items)) return status(L('badPack'), true);
+      const got = p.items.filter(i => i && typeof i.img === 'string' && IMG_RE.test(i.img) && i.img.length < MAX_IMG).slice(0, MAX_ITEMS).map(i => ({
+        id: '', name: String(i.name || '').slice(0, 40), name_fr: String(i.name_fr || '').slice(0, 40), fit: i.fit === 'contain' ? 'contain' : 'cover',
+        color: /^#[0-9a-fA-F]{6}$/.test(i.color || '') ? i.color : '#777777', img: i.img, still: typeof i.still === 'string' ? i.still : '', gif: /^data:image\/gif/.test(i.img) }));
+      if (!got.length) return status(L('badPack'), true);
+      items = []; got.forEach(i => { i.id = uniqueId(i.name); items.push(i); });
+      render(); status(L('loaded')(items.length));
+    };
+    r.onerror = () => status(L('badPack'), true);
+    r.readAsText(file);
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function render() {
+    const g = $('grid');
+    g.innerHTML = items.map((i, n) => '<div class="card" data-n="' + n + '">'
+      + '<div class="pv" style="background-image:url(&quot;' + i.img + '&quot;);background-size:' + i.fit + ';background-color:' + i.color + '"></div>'
+      + '<div class="fields">'
+      + '<label>' + L('name') + '<input type="text" maxlength="40" data-k="name" value="' + esc(i.name) + '"></label>'
+      + '<label>' + L('nameFr') + '<input type="text" maxlength="40" data-k="name_fr" value="' + esc(i.name_fr) + '"></label>'
+      + '<div class="row"><label>' + L('fit') + '<select data-k="fit"><option value="cover"' + (i.fit === 'cover' ? ' selected' : '') + '>' + L('cover') + '</option><option value="contain"' + (i.fit === 'contain' ? ' selected' : '') + '>' + L('contain') + '</option></select></label>'
+      + '<label>' + L('color') + '<input type="color" data-k="color" value="' + i.color + '"></label></div>'
+      + '<div class="meta"><span>' + (i.gif ? L('animated') : '') + '</span><button type="button" data-del>' + L('remove') + '</button></div>'
+      + '</div></div>').join('');
+    $('count').textContent = L('count')(items.length);
+    $('save').disabled = !items.length;
+  }
+
+  $('grid').addEventListener('input', e => {
+    const card = e.target.closest('.card'), k = e.target.dataset.k; if (!card || !k) return;
+    const i = items[+card.dataset.n]; i[k] = e.target.value;
+    if (k === 'name') i.id = uniqueId(i.name, i);
+    if (k === 'fit' || k === 'color') { const pv = card.querySelector('.pv'); pv.style.backgroundSize = i.fit; pv.style.backgroundColor = i.color; }
+  });
+  $('grid').addEventListener('click', e => {
+    if (!e.target.closest('[data-del]')) return;
+    items.splice(+e.target.closest('.card').dataset.n, 1); render(); status('');
+  });
+
+  function save() {
+    if (items.some(i => !i.name.trim())) return status(L('noName'), true);
+    const pack = { format: 'bpdvhe-wallpack', v: 1, id: 'funky', name: 'Funky', items: items.map(i => {
+      const o = { id: i.id, name: i.name.trim(), img: i.img };
+      if (i.name_fr.trim()) o.name_fr = i.name_fr.trim();
+      if (i.gif && i.still) o.still = i.still;
+      o.fit = i.fit; o.color = i.color; return o;
+    }) };
+    const text = JSON.stringify(pack);
+    if (text.length > MAX_FILE) return status(L('tooBig'), true);
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.href = url; a.download = 'Better-Portal-DVHE-Funky-pack.bpwall'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    status(L('saved'));
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = L(el.dataset.t); });
+    $('lang').textContent = lang === 'fr' ? 'English' : 'Français';
+    render();
+  }
+
+  $('lang').onclick = () => { lang = lang === 'fr' ? 'en' : 'fr'; applyLang(); };
+  $('add').onclick = () => $('pics').click();
+  $('drop').onclick = () => $('pics').click();
+  $('open').onclick = () => $('pack').click();
+  $('save').onclick = save;
+  $('pics').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+  $('pack').onchange = e => { openPack(e.target.files[0]); e.target.value = ''; };
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+  drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+  applyLang();
+})();
+</script>
+</body>
+</html>

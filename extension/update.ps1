@@ -1,10 +1,10 @@
-# Better Portal DVHE updater (Windows).
-# Installs the newest Better-Portal-DVHE-Alpha.zip (or one of the builds inside it) from your Downloads folder into this folder.
+# Mallow for DVHE updater (Windows).
+# Installs the newest Mallow-for-DVHE.zip (Better-Portal-DVHE-Alpha.zip before 2.0) (or one of the builds inside it) from your Downloads folder into this folder.
 # The extension notices the new version and restarts by itself (keep a portal tab open, or open one).
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Stop-With($msg) { Write-Host ''; Write-Host $msg -ForegroundColor Yellow; Read-Host 'Press Enter to close'; exit 1 }
-Write-Host 'Better Portal DVHE updater' -ForegroundColor Cyan
+Write-Host 'Mallow for DVHE updater' -ForegroundColor Cyan
 
 $mine = Join-Path $here 'manifest.json'
 if (-not (Test-Path -LiteralPath $mine)) { Stop-With 'This script has to stay inside the extension folder (next to manifest.json).' }
@@ -15,15 +15,15 @@ $isFirefox = [bool]$mineJson.browser_specific_settings
 
 try { $dl = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path } catch { $dl = $null }
 if (-not $dl -or -not (Test-Path -LiteralPath $dl)) { $dl = Join-Path $env:USERPROFILE 'Downloads' }
-# the all-in-one Better-Portal-DVHE-Alpha.zip (its builds are signed; single builds and older zips are refused below)
-# only files named like Better-Portal-DVHE-Alpha*.zip: other zips in Downloads (another Better Portal project,
-# for example Better-Portal-DVHE-App.zip) are ignored instead of blocking the update
-$zip = Get-ChildItem -LiteralPath $dl -Filter 'Better*Portal*DVHE*Alpha*.zip' -File -ErrorAction SilentlyContinue | Where-Object {
-  if ($isFirefox) { $_.Name -notlike '*chrome*' -and $_.Name -notmatch '^Better-Portal-DVHE-\d' -or $_.Name -like '*firefox*' } else { $_.Name -notlike '*firefox*' }
+# the all-in-one Mallow-for-DVHE.zip, or Better-Portal-DVHE-Alpha.zip before 2.0 (its builds are signed; single builds
+# and older zips are refused below). Only files named like these: other zips in Downloads (another Better Portal
+# project, for example Better-Portal-DVHE-App.zip) are ignored instead of blocking the update
+$zip = Get-ChildItem -LiteralPath $dl -Filter '*.zip' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Mallow*for*DVHE*.zip' -or $_.Name -like 'Better*Portal*DVHE*Alpha*.zip' } | Where-Object {
+  if ($isFirefox) { $_.Name -notlike '*chrome*' -and $_.Name -notmatch '^(Better-Portal-DVHE|Mallow-for-DVHE)-\d' -or $_.Name -like '*firefox*' } else { $_.Name -notlike '*firefox*' }
 } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if (-not $zip) { Stop-With "No Better-Portal-DVHE-Alpha.zip found in $dl. Download the new version first, then run this again." }
+if (-not $zip) { Stop-With "No Mallow-for-DVHE.zip found in $dl. Download the new version first, then run this again." }
 
-# Only official builds are installed: each build inside Better-Portal-DVHE-Alpha.zip comes with a signature
+# Only official builds are installed: each build inside the zip comes with a signature
 # (.sig) made with the developer's private key. This public key checks it, so a zip made by anyone else,
 # or changed after it was made, is refused before anything is copied.
 $PUB_MODULUS = '+lRo6vJD4mWf9RjwTMf0Sm2lqYNHaKZUtO0vgE1SAU1FfeYH1pHmSJj1DWWma2NmfsgKeBEZ3CtvpQ1jGfEtNZnU55qsixt/1HpH8eHd6YRjxee54wbK+ojtLpay2moIRE/h2VFwyYytNP9be/l4M7uEfImTUCDHh6HICx528Cv6T/q6LJpRP8miWfiirxGpT0W3ehRVTjkJUjClvUf7Yz+3sUgez1W2s6MRW/IUZFKykuQs0kA2+xcITaW/tfHgwQLY4h/ENc0NHOCWnozzEqCOAxyfkUZVHYx8XaNuChphqsFgaKTcM3nN0pD+PKdA1W8S6AuRKsZfmsKxLPfzNd6K2OF3m4UlauZn4g4eUrHyNqXxn3GCH3FzUuU+z80B0fFgIDhOA7LhR/XlQLLvdgttiU7ySHbjwJ90f4cPqROjxhO91hugrufu01S5vW6TqAsnWrSk3Idq8PmjYDQEn8YbUwt6eZ8WGnA71ynV1NSzO6Ri+/mw8loC0CYLcT0J'
@@ -47,9 +47,9 @@ $tmp = Join-Path $env:TEMP ('bpdvhe-' + [guid]::NewGuid().ToString('N'))
 try {
   Expand-Archive -LiteralPath $zip.FullName -DestinationPath $tmp -Force
   $inner = Get-ChildItem -LiteralPath $tmp -Filter '*.zip' -Recurse -File | Where-Object { ($_.Name -like '*firefox*') -eq $isFirefox } | Select-Object -First 1
-  if (-not $inner) { Stop-With "$($zip.Name) isn't the official Better-Portal-DVHE-Alpha.zip (it has no build for your browser inside). Download Better-Portal-DVHE-Alpha.zip again." }
+  if (-not $inner) { Stop-With "$($zip.Name) isn't the official Mallow-for-DVHE.zip (it has no build for your browser inside). Download Mallow-for-DVHE.zip again." }
   $sigFile = $inner.FullName + '.sig'
-  if (-not (Test-Path -LiteralPath $sigFile)) { Stop-With "$($zip.Name) isn't signed, so it can't be checked. Only official versions are installed: download Better-Portal-DVHE-Alpha.zip from the developer." }
+  if (-not (Test-Path -LiteralPath $sigFile)) { Stop-With "$($zip.Name) isn't signed, so it can't be checked. Only official versions are installed: download Mallow-for-DVHE.zip from the developer." }
   $valid = $false
   try { $valid = Test-Signature $inner.FullName $sigFile } catch { Stop-With "The signature couldn't be checked on this computer ($($_.Exception.Message)). Update by hand instead (see README)." }
   if (-not $valid) { Stop-With "The signature of $($zip.Name) doesn't match: it isn't an official build or it was changed. Nothing was installed." }
@@ -59,7 +59,7 @@ try {
   $man = Get-ChildItem -LiteralPath $tmp2 -Filter 'manifest.json' -Recurse -File | Sort-Object { $_.FullName.Length } | Select-Object -First 1
   if (-not $man) { Stop-With "$($zip.Name) doesn't contain the extension (no manifest.json)." }
   $new = Get-Content -LiteralPath $man.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($new.name -notlike 'Better Portal DVHE*') { Stop-With "$($zip.Name) isn't a version of Better Portal DVHE." }
+  if ($new.name -notlike 'Mallow for DVHE*' -and $new.name -notlike 'Better Portal DVHE*') { Stop-With "$($zip.Name) isn't a version of Mallow for DVHE." }
   Write-Host "Installing version $($new.version) (you have $cur) from $($zip.Name)..."
   $src = $man.DirectoryName
   foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {

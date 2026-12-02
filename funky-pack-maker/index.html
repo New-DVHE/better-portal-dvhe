@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Funky Pack Maker · Better Portal DVHE</title>
+<title>Funky Pack Maker · Mallow for DVHE</title>
 <style>
   :root { --bg:#f6f4f1; --card:#fff; --ink:#1f2328; --mut:#646b73; --line:#e3ded8; --acc:#7b1e2b; --acc2:#9b2a3a; --bad:#b42318; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14181b; --card:#1d2227; --ink:#e8eaed; --mut:#9aa3ab; --line:#2e353b; --acc:#d0596a; --acc2:#e06f7f; --bad:#ff8a80; } }
@@ -46,7 +46,7 @@
   <button type="button" id="lang">Français</button>
 </header>
 <main>
-  <p class="intro" data-t="intro">Make your own Funky wallpaper pack for Better Portal DVHE. Add pictures, name them, then download the pack and add it in the extension (Settings → Wallpaper → Funky). Everything happens in this page: your pictures are never uploaded.</p>
+  <p class="intro" data-t="intro">Make your own Funky wallpaper pack for Mallow for DVHE. Add pictures, name them, then download the pack and add it in the extension (Settings → Wallpaper → Funky). Everything happens in this page: your pictures are never uploaded.</p>
   <div class="bar">
     <button type="button" id="add" class="main" data-t="add">Add pictures</button>
     <button type="button" id="open" data-t="open">Open an existing pack</button>
@@ -69,7 +69,7 @@
   const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/;
   const FR = {
     title: 'Créateur de pack Funky', add: 'Ajouter des images', open: 'Ouvrir un pack existant', save: 'Télécharger le pack',
-    intro: 'Créez votre propre pack de fonds d’écran Funky pour Better Portal DVHE. Ajoutez des images, nommez-les, puis téléchargez le pack et ajoutez-le dans l’extension (Paramètres → Fond d’écran → Funky). Tout se passe dans cette page : vos images ne sont jamais envoyées.',
+    intro: 'Créez votre propre pack de fonds d’écran Funky pour Mallow for DVHE. Ajoutez des images, nommez-les, puis téléchargez le pack et ajoutez-le dans l’extension (Paramètres → Fond d’écran → Funky). Tout se passe dans cette page : vos images ne sont jamais envoyées.',
     drop: 'Déposez des images ici (JPEG, PNG, WebP ou GIF)',
     note: 'N’utilisez que des images que vous avez faites vous-même ou que vous avez le droit de partager. Jusqu’à 24 images. Les grandes images sont réduites à 2400 px. Les images animées (GIF, WebP ou PNG) restent animées, jusqu’à environ 3 Mo chacune, et restent fixes quand l’ordinateur demande moins d’animations.',
     name: 'Nom', nameFr: 'Nom en français (facultatif)', fit: 'Cadrage', cover: 'Remplir l’écran', contain: 'Image entière', color: 'Couleur autour',

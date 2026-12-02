@@ -495,19 +495,38 @@
   }
 
   // ---------- the game file ----------
-  let why = '';
-  async function ready(apiIn) { let p = null; why = ''; try { p = await apiIn.pack(); } catch (e) {} if (!p) { why = 'missing'; return false; } if (!C.use(p)) { why = C.validate.why || 'invalid'; return false; } content(); return true; }
+  // Several games can run on this kit; the engine holds one game's content at a time, so after looking at another
+  // game (its summary, a reward) the content of the game on screen is put back.
+  let why = '', loaded = null;
+  async function ready(apiIn) { let p = null; why = ''; try { p = await apiIn.pack(); } catch (e) {} if (!p) { why = 'missing'; loaded = null; return false; } if (p.format === 'bpdvhe-game') p = fromEnvelope(p); if (!C.use(p)) { why = C.validate.why || 'invalid'; loaded = null; return false; } content(); loaded = apiIn; return true; }
+  async function back(apiIn) { if (api && root && apiIn !== api && loaded !== api) await ready(api); }
+  const say = (apiIn, s) => { const fr = (C.PACK && C.PACK.text && C.PACK.text.fr) || {}; return (apiIn.fr && fr[s]) || (apiIn.T ? apiIn.T(s) : s); };
   // coins and XP from attendance (called by the page after a presence is validated)
   async function award(apiIn, key) {
-    if (!(await ready(apiIn))) return 0;            // no game file: no coins, no XP
-    const s = C.cleanSave(await apiIn.load());
-    if (!key || s.claimed[key]) return 0;
-    const R = C.RULES; s.claimed[key] = Date.now(); s.coins += R.coinPerPresence; s.xp += R.xpPerPresence; s.xpTotal += R.xpPerPresence;
-    await apiIn.save(s);
-    if (save && apiIn === api) { save = s; if (!C.DEV) save.dev = { on: false, reveal: false }; if (root && root.isConnected && !battle) showMenu(); }
-    return R.coinPerPresence;
+    try {
+      if (!(await ready(apiIn))) return 0;            // no game file: no coins, no XP
+      const s = C.cleanSave(await apiIn.load());
+      if (!key || s.claimed[key]) return 0;
+      const R = C.RULES; s.claimed[key] = Date.now(); s.coins += R.coinPerPresence; s.xp += R.xpPerPresence; s.xpTotal += R.xpPerPresence;
+      await apiIn.save(s);
+      if (save && apiIn === api) { save = s; if (!C.DEV) save.dev = { on: false, reveal: false }; if (root && root.isConnected && !battle) showMenu(); }
+      return R.coinPerPresence || R.xpPerPresence ? { coins: R.coinPerPresence, xp: R.xpPerPresence } : 0;
+    } finally { await back(apiIn); }
   }
-  async function summary(apiIn) { if (!(await ready(apiIn))) return why === 'missing' ? null : { err: why }; const s = C.cleanSave(await apiIn.load()); const L = C.levelOf(s.xpTotal); return { coins: s.coins, xp: s.xp, paw: s.paw, level: L.level, into: L.into, need: L.need, stars: Object.values(s.maps).reduce((a, m) => a + m.stars, 0), xpPer: C.RULES.xpPerPresence }; }
+  async function summary(apiIn) {
+    try {
+      if (!(await ready(apiIn))) return why === 'missing' ? null : { err: why };
+      const s = C.cleanSave(await apiIn.load()), L = C.levelOf(s.xpTotal);
+      return { level: L.level, into: L.into, need: L.need, coins: s.coins, xp: s.xp, paw: s.paw, nums: [[s.coins, say(apiIn, 'coins')], [s.paw, say(apiIn, 'paw tokens')]] };
+    } finally { await back(apiIn); }
+  }
+  // one line about a save, for Settings
+  function line(apiIn, raw) {
+    const sv = C.cleanSave(raw), f = n => Math.round(n).toLocaleString(apiIn.fr ? 'fr-FR' : 'en-GB');
+    return say(apiIn, 'Level') + ' ' + C.levelOf(sv.xpTotal).level + ' · ' + f(sv.coins) + ' ' + say(apiIn, 'coins') + ' · ' + f(sv.xp) + ' XP · ' + f(sv.paw || 0) + ' ' + say(apiIn, 'paw tokens') + ' · '
+      + Object.values(sv.maps).reduce((a, m) => a + m.stars, 0) + ' ★ · ' + sv.stats.battles + ' ' + say(apiIn, sv.stats.battles === 1 ? 'battle' : 'battles');
+  }
+  async function status(apiIn) { try { return { ok: await ready(apiIn), why }; } finally { await back(apiIn); } }
 
   async function mount(el, apiIn) {
     unmount(); api = apiIn; root = el; T = s => (api.fr && FR[s]) || (api.T ? api.T(s) : s);
@@ -519,6 +538,11 @@
   }
   function unmount() { cancelAnimationFrame(loop); if (ui && ui.up) window.removeEventListener('mouseup', ui.up); battle = null; ui = null; if (root) { root.removeEventListener('click', click); root.removeEventListener('change', change); } root = null; }
 
-  window.FS_KIBBLE = window.FS_LANTERN = { mount, unmount, award, summary, validate: p => C.validate(p), why: () => C.validate.why, status: async apiIn => ({ ok: await ready(apiIn), why }), cleanSave: s => C.cleanSave(s), SAVE_V: C.SAVE_V,
+  function fromEnvelope(f) { return Object.assign({}, f.content, { format: 'bpdvhe-kibble', engine: f.engine, version: f.version, dev: f.dev === true, name: f.name, text: f.text || { fr: {} } }); }
+  // the tower-defense kit: a 'bpdvhe-game' file keeps the game in 'content'; the engine checks it like an older file
+  const kit = { id: 'td', name: 'Tower defense', mount, unmount, award, summary, line, status, validate: p => C.validate(p), why: () => C.validate.why, cleanSave: s => C.cleanSave(s), SAVE_V: C.SAVE_V,
+    fromEnvelope,
     _debug: () => ({ battle, save, ui, C }) };
+  if (window.FS_GAMES) window.FS_GAMES.register(kit);
+  window.FS_KIBBLE = window.FS_LANTERN = kit;
 })();

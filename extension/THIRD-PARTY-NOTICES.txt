@@ -1,14 +1,14 @@
-Better Portal DVHE: third-party notices
+Mallow for DVHE: third-party notices
 ========================================
 
-Better Portal DVHE's own code is under the MIT License (LICENSE.txt). It also contains the third-party components
+Mallow for DVHE's own code is under the MIT License (LICENSE.txt). It also contains the third-party components
 below, each under its own licence. Their licence texts follow.
 
 1. WebLLM (web-llm.js)
    https://github.com/mlc-ai/web-llm
    Copyright the WebLLM / MLC LLM contributors
    Licensed under the Apache License, Version 2.0 (text in section A).
-   Changes: Better Portal DVHE ships a trimmed and minified build of the WebLLM package (unused parts removed,
+   Changes: Mallow for DVHE ships a trimmed and minified build of the WebLLM package (unused parts removed,
    code minified). The original file is not modified otherwise.
 
    WebLLM itself includes:

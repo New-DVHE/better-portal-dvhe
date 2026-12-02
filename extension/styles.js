@@ -926,6 +926,8 @@ details.fs-set[open] > summary svg{transform:rotate(180deg)}
 #fs .fs-nextl b{overflow:hidden;text-overflow:ellipsis}
 #fs .fs-presbtn{flex:none;gap:6px}
 #fs .fs-lprog{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+#fs .fs-game{margin-bottom:18px}#fs .fs-game .fs-lprog{margin-top:6px}#fs .fs-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+#fs .fs-wgame+.fs-wgame{margin-top:12px;padding-top:10px;border-top:1px solid var(--line2)}#fs .fs-wgname{display:inline-block;font-weight:700;margin-bottom:6px;color:inherit}
 #fs .fs-lprog .fs-coath{margin:0 0 4px}
 #fs .fs-lprog .fs-packbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 #fs .fs-small{font-size:12.5px}

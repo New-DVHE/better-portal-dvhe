@@ -1,4 +1,4 @@
-# Better Portal DVHE Alpha
+# Mallow for DVHE Alpha
 
 A browser extension that gives the De Vinci Higher Education student portal (my.devinci.fr) a cleaner, modern interface. It also adds a few things the portal doesn't have: a Campus news feed built from your Viva Engage communities and summarized by an AI that runs on your own computer, an association directory, a filled-in school contacts page, and "Add to Outlook" buttons.
 
@@ -61,7 +61,7 @@ The extension isn't on any extension store, so you install it by hand. Everythin
 | `README.md` | This guide, in English |
 | `README.fr.md` | This guide, in French |
 
-Then unzip the one for your browser into a folder you'll keep (see your browser below). The extension shows up as **Better Portal DVHE Alpha**; its exact version is in *Settings → Update the extension*.
+Then unzip the one for your browser into a folder you'll keep (see your browser below). The extension shows up as **Mallow for DVHE Alpha**; its exact version is in *Settings → Update the extension*.
 
 ### Which browsers work
 
@@ -81,7 +81,7 @@ The local AI summaries also need WebGPU, which depends on the browser and the co
 
 ### Chrome, Edge, Opera, Brave, Comet
 
-1. Unzip `Better-Portal-DVHE-Alpha-chrome.zip` into a folder you'll keep, for example `Documents\Better Portal DVHE`.
+1. Unzip `Better-Portal-DVHE-Alpha-chrome.zip` into a folder you'll keep, for example `Documents\Mallow for DVHE`.
 2. Open the extensions page (typing `chrome://extensions` works in all of them):
    - Chrome / Comet: `chrome://extensions`
    - Edge: `edge://extensions`
@@ -95,7 +95,7 @@ The local AI summaries also need WebGPU, which depends on the browser and the co
 
 1. Unzip `Better-Portal-DVHE-Alpha-firefox.zip` into a folder you'll keep.
 2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** and pick `manifest.json` in that folder.
-3. If the portal doesn't change, open `about:addons` → Better Portal DVHE Alpha → **Permissions** and allow *my.devinci.fr*.
+3. If the portal doesn't change, open `about:addons` → Mallow for DVHE Alpha → **Permissions** and allow *my.devinci.fr*.
 
 Firefox removes temporary add-ons when it closes, so you load it again after each restart (your settings are kept). To keep it for good you'd need **Firefox Developer Edition** or **Nightly** with `xpinstall.signatures.required` set to `false` in `about:config`, then install `Better-Portal-DVHE-Alpha-firefox.zip` from `about:addons` → gear → *Install Add-on From File*. Regular Firefox only keeps add-ons signed by Mozilla.
 
@@ -188,8 +188,8 @@ From version 1.26.0, the extension checks its own folder: as soon as a new versi
 
 1. Download the new `Better-Portal-DVHE-Alpha.zip` into your **Downloads** folder (don't unzip it).
 2. Put it in the extension's folder:
-   - **Windows:** the first time, open the extension's folder and double-click **Update Better Portal DVHE.cmd** (if Windows warns you, click *More info* → *Run anyway*). It takes the newest `Better-Portal-DVHE-Alpha.zip` from Downloads, picks the right build for your browser inside it, installs it and adds an **Update Better Portal DVHE** shortcut to your desktop. Next times, just double-click that shortcut.
-   - **Mac:** the first time, open the **Terminal** app, type `bash ` (with a space), drag **Update Better Portal DVHE.command** from the extension's folder into the window and press Enter. Started this way, macOS doesn't ask for approval in System Settings. The script installs the update and adds an **Update Better Portal DVHE** launcher to your **Downloads**, next to where the zip lands: next times, just double-click it. (If you delete it, the next update made from the extension's folder puts it back.) The launcher is written on your Mac, so macOS doesn't block it, and the script clears macOS's “downloaded from the internet” mark from the extension's folder (only after the signature check), so its scripts no longer need approval either.
+   - **Windows:** the first time, open the extension's folder and double-click **Update Better Portal DVHE.cmd** (if Windows warns you, click *More info* → *Run anyway*). It takes the newest `Better-Portal-DVHE-Alpha.zip` from Downloads, picks the right build for your browser inside it, installs it and adds an **Update Mallow for DVHE** shortcut to your desktop. Next times, just double-click that shortcut.
+   - **Mac:** the first time, open the **Terminal** app, type `bash ` (with a space), drag **Update Better Portal DVHE.command** from the extension's folder into the window and press Enter. Started this way, macOS doesn't ask for approval in System Settings. The script installs the update and adds an **Update Mallow for DVHE** launcher to your **Downloads**, next to where the zip lands: next times, just double-click it. (If you delete it, the next update made from the extension's folder puts it back.) The launcher is written on your Mac, so macOS doesn't block it, and the script clears macOS's “downloaded from the internet” mark from the extension's folder (only after the signature check), so its scripts no longer need approval either.
    - **By hand:** unzip it, then unzip the build for your browser (`-chrome` or `-firefox`) and copy everything into the extension's folder, replacing the files (the files must sit next to `manifest.json`, not in a subfolder).
 3. Open the portal (or keep it open): the extension restarts with the new version and Mallow tells you.
 
@@ -197,7 +197,7 @@ The update scripts know whether your copy is the Firefox build and install the m
 
 **From GitHub, with Homebrew (Mac):** when the extension is published on GitHub, `brew install <name>/better-portal/better-portal-dvhe`, then `better-portal-dvhe setup "<your extension folder>"` keeps that folder up to date (your data stays), and `better-portal-dvhe autoupdate on` does it once a week by itself (`better-portal-dvhe update` any time for sooner). Without Homebrew, the extension checks GitHub once a week and Mallow offers the download when there's a new version (*Settings → Update the extension* has the switch and a *Check now* button). On Firefox and Zen, the Mozilla-signed version updates itself. Details in the repository's README.
 
-Not sure where the extension's folder is? On the extensions page, *Details* on Better Portal DVHE Alpha shows it next to *Loaded from*.
+Not sure where the extension's folder is? On the extensions page, *Details* on Mallow for DVHE Alpha shows it next to *Loaded from*.
 
 The Windows script runs with PowerShell's *Bypass* setting for that one window only, because Windows blocks unsigned local scripts by default; nothing is changed on your computer, and the script refuses any update whose signature doesn't match.
 
@@ -226,9 +226,9 @@ The Windows script runs with PowerShell's *Bypass* setting for that one window o
 
 | File | Role |
 |---|---|
-| `manifest.json` | Extension definition (name *Better Portal DVHE Alpha*). The `-firefox` build has the Firefox version (background script instead of service worker, Firefox id). |
+| `manifest.json` | Extension definition (name *Mallow for DVHE Alpha*). The `-firefox` build has the Firefox version (background script instead of service worker, Firefox id). |
 | `store.js` | Keeps the extension's data in its own storage (not in the portal's), and moves old data there once. |
-| `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | The MIT License for Better Portal DVHE's own code, and the licences of the third-party parts it includes (WebLLM, Apache TVM, fonts, small libraries). |
+| `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | The MIT License for Mallow for DVHE's own code, and the licences of the third-party parts it includes (WebLLM, Apache TVM, fonts, small libraries). |
 | `fonts.js`, `OFL.txt` | Inter and Inter Display, plus Space Grotesk for the Minimal style, built in (no Google Fonts), and their licence. |
 | `content.js`, `app.js`, `styles.js` | The new interface and its styles. |
 | `data.js` | Reads data from my.devinci.fr. |
@@ -236,7 +236,8 @@ The Windows script runs with PowerShell's *Bypass* setting for that one window o
 | `gpucheck.html`, `gpucheck.js` | The graphics check (Settings → AI summaries → Check the graphics card). |
 | `wallpapers.js` | The wallpapers (gradients, scenes and patterns drawn in code). |
 | `mallow-art.js` | Mallow's drawing, his 20 breed-inspired coats and the Special Cats. |
-| `kibble-core.js`, `kibble.js` | Overkill Kibble Defense's engine: checks and loads the game file, then the rules (factory, damage types, research, workshop), the screens and the drawing. The game's content is in the separate `.bpkibble` file. |
+| `games.js` | The games core: several games can be installed side by side, each from its own file. It reads game and episode files (data only, never code) and knows the kits, the kinds of game the extension can run; each game keeps its own progress. Episode files add content to a game that's already installed. |
+| `kibble-core.js`, `kibble.js` | The tower-defense kit, which Overkill Kibble Defense runs on: checks and loads the game file, then the rules (factory, damage types, research, workshop), the screens and the drawing. The game's content is in the separate `.bpkibble` file. |
 | `mallow-run.js` | A small hidden game starring Mallow. Finding it is up to you. |
 | `mallow.js` | Mallow the cat: drawing, eyes, intro, and the new-grade / new-document watcher. |
 | `update.html`, `update.js` | The updater page (steps to install a new version, then waits for it). |

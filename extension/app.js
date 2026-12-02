@@ -135,7 +135,7 @@ window.FS_LS.ready.then(function () { try {
     if (u.host !== location.host) return null;
     const p = u.pathname.replace(/\/+$/, '') || '/', q = u.searchParams;
     if (q.has('fsclassic') || q.has('LOGOUT')) return null;
-    if (q.get('fellowship') === 'kibble') return 'lantern';          // the game's address since 1.63 (lantern still works)
+    if (q.get('fellowship') === 'kibble' || q.get('fellowship') === 'game') return 'lantern';   // the games: ?fellowship=game&id=…; Overkill Kibble Defense keeps ?fellowship=kibble
     if (EXTRA.includes(q.get('fellowship'))) return q.get('fellowship');
     if (q.has('fellowship') && LEGACY[u.hash.slice(1)]) return u.hash.slice(1);
     if (p === '/') {
@@ -206,7 +206,7 @@ window.FS_LS.ready.then(function () { try {
     associations: { label: 'Associations', icon: 'people', group: 'Student life' }, quiz: { label: 'Find your association', icon: 'quiz', group: 'Student life' },
     news: { label: 'Campus news', icon: 'news', group: 'School life' },
     dvl: { label: 'Course announcements', icon: 'news', group: 'School life' },
-    lantern: { label: 'Overkill Kibble Defense', icon: 'lantern', group: 'More' }
+    lantern: { label: 'Games', icon: 'lantern', group: 'More' }
   };
   Object.keys(PAGES).forEach(k => { PAGES[k].id = k; });
 
@@ -265,7 +265,7 @@ window.FS_LS.ready.then(function () { try {
       + '</div></div></header>'
       + '<div class="fs-body"><aside class="fs-quick" aria-label="Quick access"><div class="fs-qin" id="fs-qin"></div></aside><div class="fs-content">'
       + '<main id="fs-main" tabindex="-1"></main>'
-      + '<footer class="fs-foot"><span>Better Portal DVHE ' + esc((typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) ? chrome.runtime.getManifest().version : '') + ' · reads my.devinci.fr in your browser</span><span class="fs-footr">' + (feedbackURL() ? '<a href="#" data-feedback>' + esc(T('Send feedback')) + '</a>' : '') + '<a id="fs-classic" href="#">Classic version of this page</a></span></footer></div></div>'
+      + '<footer class="fs-foot"><span>Mallow for DVHE ' + esc((typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) ? chrome.runtime.getManifest().version : '') + ' · reads my.devinci.fr in your browser</span><span class="fs-footr">' + (feedbackURL() ? '<a href="#" data-feedback>' + esc(T('Send feedback')) + '</a>' : '') + '<a id="fs-classic" href="#">Classic version of this page</a></span></footer></div></div>'
       + '<div class="fs-scrim" id="fs-scrim"></div><aside class="fs-drawer" id="fs-drawer" aria-label="Portal menu"></aside>'
       + '<div class="fs-pop" id="fs-pop" hidden></div>'
       + '<div class="fs-pop fs-searchpop" id="fs-search" hidden><div class="fs-dialog fs-sdialog" role="dialog" aria-modal="true" aria-label="Search the portal"><div class="fs-sfield">' + ic('search', 20) + '<input id="fs-q" type="search" role="combobox" aria-label="Search the portal" aria-controls="fs-results" aria-expanded="true" autocomplete="off" placeholder="Search every portal page, course or document"></div><ul id="fs-results" role="listbox"></ul></div></div>'
@@ -348,8 +348,8 @@ window.FS_LS.ready.then(function () { try {
       });
       gM.items = gM.items.concat(...cats.filter(c => c.items.length).map(c => [{ header: c.name }].concat(c.items.sort((a, b) => a.label.localeCompare(b.label)))));
     }
-    // the game, when it's installed, comes first in More
-    if (gM && lanternOn()) gM.items.unshift({ label: 'Overkill Kibble Defense', href: R.lantern });
+    // the games, when there are some, come first in More
+    if (gM) gamesOn().slice().reverse().forEach(id => gM.items.unshift({ label: gameName(id), href: gameHref(id) }));
     account.sort((x, y) => ACCOUNT.findIndex(s => lc(x.href).includes(s)) - ACCOUNT.findIndex(s => lc(y.href).includes(s)));
     return { groups: groups.filter(g => g.items.length), account };
   }
@@ -447,7 +447,7 @@ window.FS_LS.ready.then(function () { try {
     grades: { name: 'Grades', desc: 'Your average and latest published marks.', w: 'half' },
     absences: { name: 'Absences', desc: 'How many absences this year, and the latest ones.', w: 'half' },
     mine: { name: 'My events', desc: 'Your next personal events from the calendar.', w: 'half' },
-    lantern: { name: 'Overkill Kibble Defense', desc: 'Your level, coins and paw tokens in the factory defence game.', w: 'half' },
+    lantern: { name: 'Games', desc: 'Your level and progress in each game you have added.', w: 'half' },
     note: { name: 'Note', desc: 'Any text you want to keep in sight.', w: 'half', own: true },
     links: { name: 'Links', desc: 'Your own shortcuts to any website.', w: 'half', own: true },
     countdown: { name: 'Countdown', desc: 'Days left until a date you choose.', w: 'half', own: true },
@@ -530,7 +530,7 @@ window.FS_LS.ready.then(function () { try {
     if (grades && grades[0]) grades[0].semesters.forEach(s => s.units.forEach(u => u.modules.forEach(m => m.items.forEach(i => { if (i.mark && i.mark.value != null) marks.push({ v: i.mark.value / i.mark.out * 20, i, m }); }))));
     const absences = readHome().some(w => w.t === 'absences') ? await F.absences().catch(() => null) : null;
     const attendance = readHome().some(w => w.t === 'next') ? await F.attendance().catch(() => null) : null;
-    const lantern = HAS_EXT && window.FS_LANTERN && lanternOn() && readHome().some(w => w.t === 'lantern') ? await window.FS_LANTERN.summary(lanternApi).catch(() => null) : null;
+    const lantern = lanternOn() && readHome().some(w => w.t === 'lantern') ? await gamesSummary().catch(() => null) : null;
     return { dash, tt, now, today, dayTitle, exams, marks, absences, attendance, lantern, news: await homeNews() };
   }
   const editBtn = () => '<button type="button" class="fs-btn fs-btn-s ' + (home.edit ? '' : 'fs-btn-ghost') + '" data-wedit aria-pressed="' + home.edit + '">' + ic(home.edit ? 'check' : 'edit', 16) + T(home.edit ? 'Done' : 'Edit home') + '</button>';
@@ -573,9 +573,16 @@ window.FS_LS.ready.then(function () { try {
         return [T('My events'), up.length ? up.map(e => evRow(e, true)).join('') : empty(T('No upcoming events. Add some in the calendar.')), '<a class="fs-link" href="' + R.calendar + '">' + T('Open calendar') + '</a>'];
       }
       case 'lantern': {
-        const q = c.lantern; if (q && q.err) return [T('Overkill Kibble Defense'), '<p class="fs-muted">' + esc(lanternWhy(q.err)) + '</p>', '<a class="fs-link" href="' + R.settings + '#lantern">' + T('Settings') + '</a>']; if (!q) return lanternOn() && HAS_EXT && window.FS_LANTERN ? [T('Overkill Kibble Defense'), loading(T('Loading…')), '<a class="fs-link" href="' + R.lantern + '">' + T('Play') + '</a>'] : [T('Overkill Kibble Defense'), '<p class="fs-muted">' + T('The game isn’t installed.') + '</p>', '<a class="fs-link" href="' + R.settings + '#lantern">' + T('Settings') + '</a>'];
-        const pct = q.need ? Math.round(q.into / q.need * 100) : 100;
-        return [T('Overkill Kibble Defense'), '<div class="fs-wnums"><div><b>' + q.level + '</b><small>' + T('Level') + '</small></div><div><b>' + q.coins + '</b><small>' + T('coins') + '</small></div><div><b>' + (q.paw || 0) + '</b><small>' + T('paw tokens') + '</small></div></div><div class="fl-bar fl-wbar"><i style="width:' + pct + '%"></i></div>', '<a class="fs-link" href="' + R.lantern + '">' + T('Play') + '</a>'];
+        const list = c.lantern, set = '<a class="fs-link" href="' + R.settings + '#lantern">' + T('Settings') + '</a>';
+        if (!lanternOn()) return [T('Games'), '<p class="fs-muted">' + T('No game is installed.') + '</p>', set];
+        if (!list) return [T('Games'), loading(T('Loading…'))];
+        const one = list.length === 1;
+        const row = x => { const q = x.q;
+          if (!q || q.err) return '<div class="fs-wgame"><b>' + esc(x.name) + '</b><p class="fs-muted">' + esc(lanternWhy(q ? q.err : 'missing')) + '</p></div>';
+          const pct = q.need ? Math.round(q.into / q.need * 100) : 100;
+          return '<div class="fs-wgame">' + (one ? '' : '<a class="fs-wgname" href="' + gameHref(x.id) + '">' + esc(x.name) + '</a>') + '<div class="fs-wnums"><div><b>' + q.level + '</b><small>' + T('Level') + '</small></div>'
+            + (q.nums || []).slice(0, 3).map(n => '<div><b>' + fmtNum(n[0]) + '</b><small>' + esc(n[1]) + '</small></div>').join('') + '</div><div class="fl-bar fl-wbar"><i style="width:' + pct + '%"></i></div></div>'; };
+        return [one ? esc(list[0].name) : T('Games'), list.map(row).join(''), one ? '<a class="fs-link" href="' + gameHref(list[0].id) + '">' + T('Play') + '</a>' : set];
       }
       case 'note': return [esc(w.title || T('Note')), w.text ? '<p class="fs-wnote">' + esc(w.text) + '</p>' : empty(T('This note is empty.'))];
       case 'links': return [esc(w.title || T('Links')), w.links.length ? '<ul class="fs-wlinks">' + w.links.map(l => { let host = ''; try { host = new URL(l.url).host.replace(/^www\./, ''); } catch (e) {} return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + ic('link', 16) + '<span>' + esc(l.label || host) + '</span><small>' + esc(host) + '</small></a></li>'; }).join('') + '</ul>' : empty(T('No links yet.'))];
@@ -834,7 +841,7 @@ window.FS_LS.ready.then(function () { try {
     const done = p => p.then(() => drawHome()).catch(() => {});
     if (t === 'absences' && !c.absences) done(F.absences().then(y => { c.absences = y; }));
     if (t === 'next' && !c.attendance) done(F.attendance().then(y => { c.attendance = y; }));
-    if (t === 'lantern' && !c.lantern && HAS_EXT && window.FS_LANTERN && lanternOn()) done(window.FS_LANTERN.summary(lanternApi).then(y => { c.lantern = y; }));
+    if (t === 'lantern' && !c.lantern && lanternOn()) done(gamesSummary().then(y => { c.lantern = y; }));
   }
   function homeSet(fn) { const L = readLayout(); const r = fn(L.items, L.cols); writeHome(r || L.items, L.cols); drawHome(); }
   // a change made on the grid you see (what's shown, settled) is saved back with the hidden widgets left where they were
@@ -996,122 +1003,194 @@ window.FS_LS.ready.then(function () { try {
     if (L) { saveShown(L.items); drawHome(); const h = $('[data-wgrip="' + id + '"]'); if (h) h.focus(); }
   }
 
-  // ---------- THE LAST LANTERN (tower defence; coins come from validated attendance) ----------
-  // The game comes as a separate file (Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble) added in Settings, like the Funky pack.
-  // Its content is kept in chrome.storage ('fs.lanternpack'); a small flag in fellowship.* tells the menus it's there.
-  // Progress ('fs.lantern') belongs to the extension: deleting the game file keeps it.
-  const LANTERN_PACK = 'fs.lanternpack', LANTERN_FLAG = 'fellowship.lantern', LANTERN_BAK = 'fs.lantern.backup';
-  const lanternOn = () => { try { return !!FS_LS.getItem(LANTERN_FLAG); } catch (e) { return false; } };
-  const lanternApi = {
-    // before an older save is upgraded by a newer extension, it's kept as it was (Settings → Games can restore it)
-    load: async () => { const raw = await store.get('fs.lantern'); if (raw && window.FS_LANTERN && (raw.v | 0) < window.FS_LANTERN.SAVE_V) { const b = await store.get(LANTERN_BAK); if (!b || b.reason !== 'upgrade-' + (raw.v | 0)) await store.set(LANTERN_BAK, { reason: 'upgrade-' + (raw.v | 0), at: Date.now(), save: raw }); } return raw; },
-    save: v => store.set('fs.lantern', v), pack: () => store.get(LANTERN_PACK), T, fr: FR,
-    coat: () => { const A = window.FS_MALLOW_ART; if (!A) return ''; const c = A.byId(settings.mallowCoat || 'havana'); return c ? A.svg(c) : ''; }
-  };
-  function lanternBody() {
-    const on = lanternOn(), v = (() => { try { return FS_LS.getItem(LANTERN_FLAG); } catch (e) { return ''; } })();
-    return '<p class="fs-muted fs-mb">' + T('A factory defence game: each class you validate gives 5 coins and 1 XP for your towers, research and workshop. It comes as a separate file, so the extension stays light. Without it, there is no game, and no coins or XP are earned.') + '</p>'
-      + '<div class="fs-packbar"><span class="fs-muted">' + (on ? esc(T('Installed')) + ' · ' + esc(T('version')) + ' ' + esc(v) + ' · ' + T('Your progress is kept by the extension, even if you delete the game.') : T('Download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble, then add it here.')) + '</span><span class="fs-packbtns">'
-      + (on ? '<a class="fs-btn fs-btn-s" href="' + R.lantern + '">' + T('Play') + '</a><button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpadd>' + ic('refresh', 16) + '<span>' + T('Replace with a newer file') + '</span></button><button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpdel>' + ic('trash', 16) + '<span>' + T('Delete the game') + '</span></button>'
-        : '<button type="button" class="fs-btn fs-btn-s" data-lpadd>' + ic('plus', 16) + T('Add the game') + '</button>')
-      + '</span></div><input type="file" accept=".bpkibble,.json,application/json" data-lpfile hidden>'
-      + '<div class="fs-lprog" id="fs-lprog"></div><input type="file" accept=".bpksave,.bplsave,.json,application/json" data-lpsave hidden>';
-  }
-  // your progress: export, import, reset, and the backup kept before any of those (or an upgrade)
-  async function lanternProg() {
-    const box = $('#fs-lprog'); if (!box || !window.FS_LANTERN) return;
-    const raw = await store.get('fs.lantern'), bak = await store.get(LANTERN_BAK);
-    let line = T('No progress yet.');
-    if (raw) { const ok = lanternOn() && (await window.FS_LANTERN.status(lanternApi)).ok; const q = ok ? await window.FS_LANTERN.summary(lanternApi) : null; const sv = window.FS_LANTERN.cleanSave(raw);
-      line = (q && !q.err ? T('Level') + ' ' + q.level + ' · ' : '') + fmtNum(sv.coins) + ' ' + T('coins') + ' · ' + fmtNum(sv.xp) + ' XP · ' + fmtNum(sv.paw || 0) + ' ' + T('paw tokens') + ' · ' + Object.values(sv.maps).reduce((a, m) => a + m.stars, 0) + ' ★ · ' + sv.stats.battles + ' ' + T(sv.stats.battles === 1 ? 'battle' : 'battles'); }
-    const st = lanternOn() ? await window.FS_LANTERN.status(lanternApi) : null, warn = st && !st.ok ? '<p class="fs-warnline">' + esc(lanternWhy(st.why)) + '</p>' : '';
-    const when = bak ? new Date(bak.at).toLocaleString(FR ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-    const why = bak ? T({ reset: 'before the reset', import: 'before the import', restore: 'before the restore' }[bak.reason] || 'before an update') : '';
-    box.innerHTML = warn + '<h3 class="fs-coath">' + T('Your progress') + '</h3><p class="fs-muted">' + esc(line) + '</p><div class="fs-packbtns">'
-      + (raw ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpexp>' + ic('download', 16) + T('Export to a file') + '</button>' : '')
-      + '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpimp>' + ic('plus', 16) + '<span>' + T('Import a saved file') + '</span></button>'
-      + (raw ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpreset>' + ic('refresh', 16) + '<span>' + T('Reset progress') + '</span></button>' : '')
-      + (bak ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lprest>' + ic('refresh', 16) + '<span>' + esc(T('Restore the save from') + ' ' + when + ' (' + why + ')') + '</span></button>' : '')
-      + '</div><p class="fs-muted fs-small">' + T('Resetting or importing keeps a copy of your current progress, which you can restore here. Classes that already gave coins never give them twice.') + '</p>';
+  // ---------- GAMES (each from its own game file; coins and XP come from validated attendance) ----------
+  // The games core (games.js) reads game and episode files and knows the kits, the kinds of game the extension can run
+  // (tower defense for Overkill Kibble Defense). Each game keeps its file, its progress, a backup of its progress and
+  // its episodes in chrome.storage; the list of games sits in fellowship.games so menus can draw straight away.
+  // Progress belongs to the extension: deleting a game keeps it, for when the game comes back.
+  const GM = () => (HAS_EXT && window.FS_GAMES) ? window.FS_GAMES : null;
+  const gamesAll = () => GM() ? GM().list(FS_LS) : {};
+  const gamesOn = () => { const o = gamesAll(); return Object.keys(o).filter(id => o[id].v); };
+  const lanternOn = () => gamesOn().length > 0;
+  const gameKit = id => { const g = gamesAll()[id]; return g && GM() ? GM().kit(g.kit) : null; };
+  const gameName = id => { const g = gamesAll()[id]; return g ? g.name : id; };
+  const gameHref = id => id === 'okd' ? R.lantern : '/?fellowship=game&id=' + encodeURIComponent(id);
+  const gameApis = {};
+  function gameApi(id) {
+    if (gameApis[id]) return gameApis[id];
+    const K = GM().keys(id);
+    return (gameApis[id] = { id,
+      // before an older save is upgraded by a newer extension, it's kept as it was (Settings → Games can restore it)
+      load: async () => { const raw = await store.get(K.save), kit = gameKit(id); if (raw && kit && (raw.v | 0) < kit.SAVE_V) { const b = await store.get(K.backup); if (!b || b.reason !== 'upgrade-' + (raw.v | 0)) await store.set(K.backup, { reason: 'upgrade-' + (raw.v | 0), at: Date.now(), save: raw }); } return raw; },
+      save: v => store.set(K.save, v), pack: () => store.get(K.pack),
+      episodes: async () => { const e = (await store.get(K.eps)) || {}; return Object.keys(e).map(n => e[n]).sort((a, b) => a.n - b.n); },
+      T, fr: FR,
+      coat: () => { const A = window.FS_MALLOW_ART; if (!A) return ''; const c = A.byId(settings.mallowCoat || 'havana'); return c ? A.svg(c) : ''; }
+    });
   }
   const fmtNum = n => Math.round(n).toLocaleString(FR ? 'fr-FR' : 'en-GB');
-  async function lanternBackup(reason) { const cur = await store.get('fs.lantern'); if (cur) await store.set(LANTERN_BAK, { reason, at: Date.now(), save: cur }); }
-  function lanternExport() {
-    store.get('fs.lantern').then(raw => {
+  const lanternWhy = w => T(w === 'old-game' ? 'This is the old game file (The Last Lantern). The game is now Overkill Kibble Defense: download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble and add it in Settings.'
+    : w === 'engine-new' || w === 'kit' ? 'This game file needs a newer version of the extension. Update the extension, then add the file again.'
+    : w === 'engine-old' ? 'This game file is too old for this version of the extension. Download the latest version of the game and add it in Settings.'
+    : w === 'no-episodes' ? 'This game doesn’t take episodes.'
+    : w === 'no-game' ? 'Add the game first, then its episodes.'
+    : 'The game file is damaged or isn’t the right one. Add it again in Settings.');
+  function lanternBody() {
+    const all = gamesAll(), ids = Object.keys(all);
+    const blocks = ids.map(id => {
+      const g = all[id], kit = GM() && GM().kit(g.kit), on = !!g.v;
+      const meta = [kit ? T(kit.name) : '', on ? T('version') + ' ' + esc(g.v) : T('Not installed'), g.eps ? g.eps + ' ' + T(g.eps === 1 ? 'episode' : 'episodes') : ''].filter(Boolean).join(' · ');
+      return '<div class="fs-game" data-gid="' + esc(id) + '"><div class="fs-packbar"><span><b>' + esc(g.name) + '</b><span class="fs-muted"> · ' + meta + '</span></span><span class="fs-packbtns">'
+        + (on ? '<a class="fs-btn fs-btn-s" href="' + gameHref(id) + '">' + T('Play') + '</a><button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpdel="' + esc(id) + '">' + ic('trash', 16) + '<span>' + T('Delete the game') + '</span></button>' : '')
+        + '</span></div><div class="fs-lprog" data-gprog="' + esc(id) + '"></div></div>';
+    }).join('');
+    return '<p class="fs-muted fs-mb">' + T('Games come as separate files, so the extension stays light. Each class you validate gives coins and XP in every game you have added. Without a game file, there is no game, and no coins or XP are earned.') + '</p>'
+      + blocks
+      + '<div class="fs-packbar"><span class="fs-muted">' + (ids.length ? T('To update a game, add its newer file: your progress stays.') : T('Download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble, then add it here.')) + '</span><span class="fs-packbtns">'
+      + '<button type="button" class="fs-btn fs-btn-s" data-lpadd>' + ic('plus', 16) + T('Add a game or an episode') + '</button></span></div>'
+      + '<input type="file" accept=".bpkibble,.bpgame,.bpepisode,.json,application/json" data-lpfile hidden><input type="file" accept=".bpksave,.bplsave,.bpgsave,.json,application/json" data-lpsave hidden>';
+  }
+  // each game's progress: export, import, reset, and the backup kept before any of those (or an upgrade)
+  async function lanternProg() {
+    const boxes = [...document.querySelectorAll('[data-gprog]')]; if (!boxes.length || !GM()) return;
+    for (const box of boxes) {
+      const id = box.dataset.gprog, K = GM().keys(id), kit = gameKit(id), api = gameApi(id), on = !!(gamesAll()[id] || {}).v;
+      const raw = await store.get(K.save), bak = await store.get(K.backup);
+      const st = on && kit ? await kit.status(api) : null;
+      const line = raw && kit ? kit.line(api, raw) : T('No progress yet.');
+      const warn = st && !st.ok ? '<p class="fs-warnline">' + esc(lanternWhy(st.why)) + '</p>' : '';
+      const when = bak ? new Date(bak.at).toLocaleString(FR ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      const why = bak ? T({ reset: 'before the reset', import: 'before the import', restore: 'before the restore' }[bak.reason] || 'before an update') : '';
+      const q = esc(id);
+      box.innerHTML = warn + '<h3 class="fs-coath">' + T('Your progress') + '</h3><p class="fs-muted">' + esc(line) + '</p><div class="fs-packbtns">'
+        + (raw ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpexp="' + q + '">' + ic('download', 16) + T('Export to a file') + '</button>' : '')
+        + (kit ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpimp="' + q + '">' + ic('plus', 16) + '<span>' + T('Import a saved file') + '</span></button>' : '')
+        + (raw && kit ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lpreset="' + q + '">' + ic('refresh', 16) + '<span>' + T('Reset progress') + '</span></button>' : '')
+        + (bak ? '<button type="button" class="fs-btn fs-btn-s fs-btn-ghost" data-lprest="' + q + '">' + ic('refresh', 16) + '<span>' + esc(T('Restore the save from') + ' ' + when + ' (' + why + ')') + '</span></button>' : '')
+        + '</div><p class="fs-muted fs-small">' + T('Resetting or importing keeps a copy of your current progress, which you can restore here. Classes that already gave coins never give them twice.') + '</p>';
+    }
+  }
+  async function lanternBackup(id, reason) { const K = GM().keys(id), cur = await store.get(K.save); if (cur) await store.set(K.backup, { reason, at: Date.now(), save: cur }); }
+  const saveSlug = id => (gameName(id) || id).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || id;
+  function lanternExport(id) {
+    store.get(GM().keys(id).save).then(raw => {
       if (!raw) return;
-      const d = new Date(), name = 'Better-Portal-DVHE-Overkill-Kibble-Defense-save-' + d.toISOString().slice(0, 10) + '.bpksave';
-      const blob = new Blob([JSON.stringify({ format: 'bpdvhe-kibble-save', v: raw.v || 1, saved: d.toISOString(), save: raw }, null, 1)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const d = new Date(), okd = id === 'okd', name = 'Better-Portal-DVHE-' + saveSlug(id) + '-save-' + d.toISOString().slice(0, 10) + (okd ? '.bpksave' : '.bpgsave');
+      const body = okd ? { format: 'bpdvhe-kibble-save', v: raw.v || 1, saved: d.toISOString(), save: raw } : { format: 'bpdvhe-game-save', game: id, v: raw.v || 1, saved: d.toISOString(), save: raw };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(body, null, 1)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast('<b>' + T('Progress exported') + '</b><p>' + esc(name) + '</p>', 4000);
     });
   }
+  let importFor = null;
   function lanternImportSave(file) {
-    const bad = () => toast('<b>' + T('That file isn’t an Overkill Kibble Defense save.') + '</b>', 6000);
-    if (!file || file.size > 2e6) return bad();
-    const r = new FileReader(); r.onerror = bad;
+    const asked = importFor; importFor = null;
+    const bad = id => toast('<b>' + esc(id ? T('That file isn’t a save of this game:') + ' ' + gameName(id) : T('That file isn’t a game save.')) + '</b>', 6000);
+    if (!file || file.size > 2e6 || !GM()) return bad(asked);
+    const r = new FileReader(); r.onerror = () => bad(asked);
     r.onload = async () => {
-      let o = null; try { o = JSON.parse(r.result); } catch (e) { return bad(); }
-      const raw = o && (o.format === 'bpdvhe-kibble-save' || o.format === 'bpdvhe-lantern-save') ? o.save : o;
-      if (!raw || typeof raw !== 'object' || (raw.coins == null && raw.xp == null)) return bad();
-      const keep = await store.get('fs.lantern');
-      const next = window.FS_LANTERN.cleanSave(raw);
-      if (keep && keep.claimed) Object.assign(next.claimed, keep.claimed);     // classes already paid stay paid
-      await lanternBackup('import'); await store.set('fs.lantern', next);
-      toast('<b>' + T('Save imported') + '</b><p>' + T('Your previous progress can be restored from Settings.') + '</p>', 6000); lanternProg();
+      let o = null; try { o = JSON.parse(r.result); } catch (e) { return bad(asked); }
+      const old = !!o && (o.format === 'bpdvhe-kibble-save' || o.format === 'bpdvhe-lantern-save'), named = !!o && o.format === 'bpdvhe-game-save';
+      // the save says which game it's from; the button pressed says which game it's for
+      const from = named ? o.game : old ? 'okd' : null, all = Object.keys(gamesAll());
+      const id = asked || from || (all.length === 1 ? all[0] : null);
+      if (!id || (from && from !== id)) return bad(id);
+      const kit = gameKit(id), K = GM().keys(id);
+      const raw = old || named ? o.save : o;
+      if (!kit || !raw || typeof raw !== 'object' || (raw.coins == null && raw.xp == null)) return bad(id);
+      const keep = await store.get(K.save), next = kit.cleanSave(raw);
+      if (keep && keep.claimed && next.claimed) Object.assign(next.claimed, keep.claimed);     // classes already paid stay paid
+      await lanternBackup(id, 'import'); await store.set(K.save, next);
+      toast('<b>' + T('Save imported') + '</b><p>' + esc(gameName(id)) + ' · ' + T('Your previous progress can be restored from Settings.') + '</p>', 6000); lanternProg();
     };
     r.readAsText(file);
   }
-  async function lanternReset() {
-    const cur = await store.get('fs.lantern'); if (!cur) return;
-    const fresh = window.FS_LANTERN.cleanSave(null); fresh.claimed = Object.assign({}, cur.claimed || {});
-    await lanternBackup('reset'); await store.set('fs.lantern', fresh);
+  async function lanternReset(id) {
+    const K = GM().keys(id), kit = gameKit(id), cur = await store.get(K.save); if (!cur || !kit) return;
+    const fresh = kit.cleanSave(null); if (fresh.claimed) fresh.claimed = Object.assign({}, cur.claimed || {});
+    await lanternBackup(id, 'reset'); await store.set(K.save, fresh);
     toast('<b>' + T('Progress reset') + '</b><p>' + T('Your previous progress can be restored from Settings.') + '</p>', 6000); lanternProg();
   }
-  async function lanternRestore() {
-    const bak = await store.get(LANTERN_BAK); if (!bak || !bak.save) return;
-    const cur = await store.get('fs.lantern');
-    await store.set('fs.lantern', bak.save);
-    if (cur) await store.set(LANTERN_BAK, { reason: 'restore', at: Date.now(), save: cur }); else await store.remove(LANTERN_BAK);
+  async function lanternRestore(id) {
+    const K = GM().keys(id), bak = await store.get(K.backup); if (!bak || !bak.save) return;
+    const cur = await store.get(K.save);
+    await store.set(K.save, bak.save);
+    if (cur) await store.set(K.backup, { reason: 'restore', at: Date.now(), save: cur }); else await store.remove(K.backup);
     toast('<b>' + T('Save restored') + '</b>', 4000); lanternProg();
   }
-  const lanternWhy = w => T(w === 'old-game' ? 'This is the old game file (The Last Lantern). The game is now Overkill Kibble Defense: download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble and add it in Settings.' : w === 'engine-new' ? 'This game file needs a newer version of the extension. Update the extension, then add the file again.' : w === 'engine-old' ? 'This game file is too old for this version of the extension. Download the latest Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble and add it in Settings.' : 'The game file is damaged or isn’t the right one. Add it again in Settings.');
   function lanternRefresh() { drawMenus(); if (current === 'settings') { setTimeout(lanternProg, 0); const o = openSets(); o.lantern = 1; try { FS_LS.setItem(SET_OPEN, JSON.stringify(o)); } catch (e) {} PAGES.settings.render(); } }
+  const putLocal = (o) => new Promise(ok => chrome.storage.local.set(o, () => ok(chrome.runtime && chrome.runtime.lastError ? chrome.runtime.lastError.message || 'error' : '')));
+  // a game file or an episode file, added in Settings
   function importLantern(file) {
-    const bad = why => toast('<b>' + T('That file isn’t the Overkill Kibble Defense game.') + '</b>' + (why ? '<p class="fs-muted">' + esc(why) + '</p>' : ''), 7000);
-    if (!file || file.size > 3e6 || !window.FS_LANTERN) return bad();
+    const bad = why => toast('<b>' + T('That file isn’t a game or an episode.') + '</b>' + (why ? '<p class="fs-muted">' + esc(why) + '</p>' : ''), 7000);
+    if (!file || file.size > 3e6 || !GM()) return bad();
     const r = new FileReader(); r.onerror = () => bad();
-    r.onload = () => {
+    r.onload = async () => {
       let raw = null; try { raw = JSON.parse(r.result); } catch (e) { return bad(); }
-      const p = window.FS_LANTERN.validate(raw); if (!p) { const w = window.FS_LANTERN.why(); return bad(/^engine-|^old-game$/.test(w) ? lanternWhy(w) : w); }
-      const had = lanternOn();
-      chrome.storage.local.set({ [LANTERN_PACK]: p }, () => {
-        if (chrome.runtime && chrome.runtime.lastError) { toast('<b>' + T('The game couldn’t be saved.') + '</b> ' + esc(chrome.runtime.lastError.message || ''), 8000); return; }
-        try { FS_LS.setItem(LANTERN_FLAG, p.version); } catch (e) {}
-        lanternRefresh(); toast('<b>' + T(had ? 'Game updated' : 'Game added') + '</b><p>' + T('Overkill Kibble Defense') + ' · ' + esc(p.version) + '</p>', 4000);
-      });
+      const f = GM().read(raw);
+      if (!f.ok) return bad(/^(engine-|old-game$|kit$|no-episodes$)/.test(f.why) ? lanternWhy(f.why) : f.why);
+      const all = gamesAll(), K = GM().keys(f.game);
+      if (f.kind === 'episode') {
+        const g = all[f.game]; if (!g || !g.v || g.kit !== f.kit) return bad(lanternWhy('no-game'));
+        const eps = (await store.get(K.eps)) || {}, had = !!eps[f.n]; eps[f.n] = f.episode;
+        const err = await putLocal({ [K.eps]: eps }); if (err) { toast('<b>' + T('The game couldn’t be saved.') + '</b> ' + esc(err), 8000); return; }
+        g.eps = Object.keys(eps).length; GM().setList(FS_LS, all);
+        lanternRefresh(); toast('<b>' + T(had ? 'Episode updated' : 'Episode added') + '</b><p>' + esc(g.name) + ' · ' + T('Episode') + ' ' + f.n + ' · ' + esc((FR && f.episode.title_fr) || f.title) + '</p>', 5000);
+        return;
+      }
+      const had = !!(all[f.game] && all[f.game].v);
+      const err = await putLocal({ [K.pack]: f.pack }); if (err) { toast('<b>' + T('The game couldn’t be saved.') + '</b> ' + esc(err), 8000); return; }
+      all[f.game] = { name: f.name, kit: f.kit, v: f.version, eps: (all[f.game] && all[f.game].eps) || 0 }; GM().setList(FS_LS, all);
+      lanternRefresh(); toast('<b>' + T(had ? 'Game updated' : 'Game added') + '</b><p>' + esc(f.name) + ' · ' + esc(f.version) + '</p>', 4000);
     };
     r.readAsText(file);
   }
-  function deleteLantern() {
-    chrome.storage.local.remove(LANTERN_PACK, () => {
-      try { FS_LS.removeItem(LANTERN_FLAG); } catch (e) {}
-      if (window.FS_LANTERN) window.FS_LANTERN.unmount();
+  function deleteLantern(id) {
+    const K = GM().keys(id);
+    chrome.storage.local.remove([K.pack, K.eps], () => {
+      const all = gamesAll(); if (all[id]) { all[id].v = ''; all[id].eps = 0; GM().setList(FS_LS, all); }
+      const kit = gameKit(id); if (kit && current === 'lantern') kit.unmount();
       lanternRefresh(); toast('<b>' + T('Game deleted') + '</b><p>' + T('Your progress is kept, for when you add it again.') + '</p>', 5000);
     });
   }
-  const lanternMissing = () => head(T('Overkill Kibble Defense'), '') + card('', '<p>' + T('The game isn’t installed. It comes as a separate file: download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble, then add it in Settings.') + '</p><p><a class="fs-btn fs-btn-s" href="' + R.settings + '#lantern">' + T('Open Settings') + '</a></p>');
-  PAGES.lantern.render = () => {
-    if (!HAS_EXT || !window.FS_LANTERN) { main().innerHTML = head('Overkill Kibble Defense', '') + card('', empty('This page needs the extension.')); return; }
-    if (!lanternOn()) { main().innerHTML = lanternMissing(); return; }
-    main().innerHTML = '<section class="fs-card fl-host" id="fl-host"></section>';
-    window.FS_LANTERN.mount($('#fl-host'), lanternApi).then(async ok => { if (ok || current !== 'lantern') return; const st = await window.FS_LANTERN.status(lanternApi); main().innerHTML = st.why === 'missing' ? lanternMissing() : head(T('Overkill Kibble Defense'), '') + card('', '<p>' + esc(lanternWhy(st.why)) + '</p><p><a class="fs-btn fs-btn-s" href="' + R.settings + '#lantern">' + T('Open Settings') + '</a></p>'); }).catch(e => { console.error(e); });
-  };
-  // a presence validated (or found already validated) for a class: one coin reward per class
-  async function lanternCoin(record) {
-    if (!HAS_EXT || !window.FS_LANTERN || !lanternOn()) return;            // no game file: no coins
-    try { const n = await window.FS_LANTERN.award(lanternApi, 'pres:' + String(record).replace(/^https?:\/\/[^/]+/, '')); if (n) { toast('<b>+' + n + ' ' + esc(T('coins')) + ' · +1 XP</b><p>' + esc(T('Overkill Kibble Defense')) + '</p>', 5000); if (home.ctx && readHome().some(w => w.t === 'lantern')) { home.ctx.lantern = await window.FS_LANTERN.summary(lanternApi); if (current === 'home') drawHome(); } } } catch (e) {}
+  const lanternMissing = () => head(T('Games'), '') + card('', '<p>' + T('No game is installed. Games come as separate files: download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble, then add it in Settings.') + '</p><p><a class="fs-btn fs-btn-s" href="' + R.settings + '#lantern">' + T('Open Settings') + '</a></p>');
+  // which game the address asks for: ?fellowship=game&id=…, or the old address of Overkill Kibble Defense
+  function gameFromUrl() {
+    const q = new URLSearchParams(location.search), on = gamesOn();
+    if (q.get('id')) return q.get('id');
+    if (q.get('fellowship') === 'kibble' || q.get('fellowship') === 'lantern') return 'okd';
+    return on.length === 1 ? on[0] : '';
   }
-
+  let mountedKit = null;
+  PAGES.lantern.render = () => {
+    if (mountedKit) { mountedKit.unmount(); mountedKit = null; }
+    if (!HAS_EXT || !GM()) { main().innerHTML = head(T('Games'), '') + card('', empty('This page needs the extension.')); return; }
+    const on = gamesOn(); if (!on.length) { main().innerHTML = lanternMissing(); return; }
+    const id = gameFromUrl();
+    if (!id || !on.includes(id)) {
+      // more than one game (or one that isn't there): pick one
+      main().innerHTML = head(T('Games'), '') + '<div class="fs-games">' + on.map(g => card(esc(gameName(g)), '<p class="fs-muted">' + esc(T((gameKit(g) || {}).name || '')) + '</p><p><a class="fs-btn fs-btn-s" href="' + gameHref(g) + '">' + T('Play') + '</a></p>')).join('') + '</div>';
+      return;
+    }
+    const kit = gameKit(id); if (!kit) { main().innerHTML = head(esc(gameName(id)), '') + card('', '<p>' + esc(lanternWhy('kit')) + '</p>'); return; }
+    main().innerHTML = '<section class="fs-card fl-host" id="fl-host"></section>'; mountedKit = kit;
+    kit.mount($('#fl-host'), gameApi(id)).then(async ok => { if (ok || current !== 'lantern') return; const st = await kit.status(gameApi(id)); main().innerHTML = st.why === 'missing' ? lanternMissing() : head(esc(gameName(id)), '') + card('', '<p>' + esc(lanternWhy(st.why)) + '</p><p><a class="fs-btn fs-btn-s" href="' + R.settings + '#lantern">' + T('Open Settings') + '</a></p>'); }).catch(e => { console.error(e); });
+  };
+  // the home widget: every installed game, with its level and what it counts
+  async function gamesSummary() {
+    const out = [];
+    for (const id of gamesOn()) { const kit = gameKit(id); if (!kit) continue; let q = null; try { q = await kit.summary(gameApi(id)); } catch (e) { q = { err: 'invalid' }; } out.push({ id, name: gameName(id), q }); }
+    return out;
+  }
+  // a presence validated (or found already validated) for a class: one reward per class, in every game
+  async function lanternCoin(record) {
+    if (!lanternOn()) return;                                              // no game file: no coins
+    const key = 'pres:' + String(record).replace(/^https?:\/\/[^/]+/, ''), got = [];
+    for (const id of gamesOn()) { const kit = gameKit(id); if (!kit) continue; try { const n = await kit.award(gameApi(id), key); if (n) got.push({ id, n }); } catch (e) {} }
+    if (!got.length) return;
+    toast(got.map(x => '<b>+' + fmtNum(x.n.coins || 0) + ' ' + esc(T('coins')) + ' · +' + fmtNum(x.n.xp || 0) + ' XP</b><p>' + esc(gameName(x.id)) + '</p>').join(''), 5000);
+    if (home.ctx && readHome().some(w => w.t === 'lantern')) { home.ctx.lantern = await gamesSummary(); if (current === 'home') drawHome(); }
+  }
+  F.gameReward = lanternCoin;   // for tests: the reward a validated class gives
   // ---------- CALENDAR ----------
   const cal = { view: null, anchor: new Date(), on: { course: true, exam: true, sport: true, project: true, mine: true } };
   const START = 8, END = 21, PX = 44;
@@ -1228,7 +1307,7 @@ window.FS_LS.ready.then(function () { try {
       room: m.location || '', note: m.notes || '', teacher: '', zoom: /^https:\/\/[\w.-]*zoom\.us\//.test(m.location || '') ? m.location : ''
     }));
   }
-  const myOutlookEv = m => ({ key: myKey(m), title: m.title, start: new Date(m.start), end: new Date(m.end), allDay: false, location: m.location || '', body: [m.notes, 'Added with Better Portal DVHE'].filter(Boolean).join('\n') });
+  const myOutlookEv = m => ({ key: myKey(m), title: m.title, start: new Date(m.start), end: new Date(m.end), allDay: false, location: m.location || '', body: [m.notes, 'Added with Mallow for DVHE'].filter(Boolean).join('\n') });
   function refreshMine() { if (cal.tt) cal.events = cal.tt.concat(myEvents()); drawCal(); }
   function myForm(m, at) {
     const pop = $('#fs-pop');
@@ -1666,7 +1745,7 @@ window.FS_LS.ready.then(function () { try {
       banner: (() => { const b = BANNERS.find(x => x[0] === (settings.banner || '')); return (b ? T(b[1]) : (settings.banner || '').toUpperCase()) + ' · ' + T(BSTYLES[settings.bannerStyle || 'solid']); })(),
       theme: t.name + ((settings.banner || (settings.bannerStyle || 'solid') !== 'solid') ? ' · ' + T('Banner') + ' ' + (() => { const b = BANNERS.find(x => x[0] === (settings.banner || '')); return (b ? T(b[1]) : (settings.banner || '').toUpperCase()) + ', ' + T(BSTYLES[settings.bannerStyle || 'solid']).toLowerCase(); })() : ''), dark: settings.dark ? T('On') : T('Off'), wall: W ? T(W.name) + (W.id !== 'none' ? ' · ' + T(GLASS[settings.glass || 'medium']) : '') : '',
       mallow: settings.mallow === false ? T('Off') : (coat ? coat.name : T('On')) + ' · ' + T(MSIZES[settings.mallowSize || 'm']), quick: readQuick().length + ' ' + T(readQuick().length === 1 ? 'link' : 'links'),
-      look: T(settings.look === 'minimal' ? 'Minimal' : 'Standard'), lantern: lanternOn() ? T('Installed') : T('Not installed'),
+      look: T(settings.look === 'minimal' ? 'Minimal' : 'Standard'), lantern: lanternOn() ? gamesOn().map(gameName).join(', ') : T('Not installed'),
       lang: FR ? 'Français' : 'English', everywhere: settings.everywhere !== false ? T('On') : T('Off'), daily: settings.daily !== false ? T(DAILY_LABEL[dailyN()]) : T('Off'), feedback: T('Microsoft Forms'), floors: settings.byBuilding === true ? T('By building') : T('Off'), ai: aiCfg().on ? T('On') : T('Off'), update: T('Version') + ' ' + myVersion(), data: ''
     }[k] || '';
   }
@@ -1743,7 +1822,7 @@ window.FS_LS.ready.then(function () { try {
   F.feedbackURL = feedbackURL;
   function sendFeedback(extra) {
     const url = feedbackURL(); if (!url) return;
-    const i = feedbackInfo(), txt = 'Better Portal DVHE ' + i.version + ' · ' + i.browser + ' · ' + i.page + (extra ? ' · ' + extra : '');
+    const i = feedbackInfo(), txt = 'Mallow for DVHE ' + i.version + ' · ' + i.browser + ' · ' + i.page + (extra ? ' · ' + extra : '');
     try { navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
     window.open(url, '_blank', 'noopener');
     toast('<b>' + ic('check', 18) + ' ' + esc(T('Feedback form opened')) + '</b><p>' + esc(T('Your version, browser and page are filled in (and copied, in case you need to paste them). Nothing is sent until you submit the form.')) + '</p>', 9000);
@@ -1905,7 +1984,7 @@ window.FS_LS.ready.then(function () { try {
         + '<p><button type="button" class="fs-btn fs-btn-ghost" data-sumclear>Redo all summaries</button> <button type="button" class="fs-btn fs-btn-ghost" data-aidel>Delete the downloaded model</button></p>'
         + '<div class="fs-gpu"><p class="fs-muted">If the AI says it can’t use your graphics card, this check shows where WebGPU fails. It opens a small extension tab for a moment.</p><button type="button" class="fs-btn fs-btn-ghost" data-gpucheck>Check the graphics card</button><div id="fs-gpures" role="status"></div></div>')
       + scard('wall', 'Wallpaper', wallBody())
-      + scard('lantern', T('Overkill Kibble Defense'), lanternBody())
+      + scard('lantern', T('Games'), lanternBody())
       + (feedbackURL() ? scard('feedback', 'Feedback', '<p class="fs-muted fs-mb">' + T('Found a bug or have an idea? The form opens with your version, browser and the page you were on already filled in. Nothing is sent until you submit it.') + '</p>' + feedbackBtn('fs-btn')) : '')
       + scard('data', 'Data', '<p>Everything here is read live from my.devinci.fr with your own session, and kept only while the page is open. Nothing leaves your browser. Add <b>fsclassic</b> to any portal address, or use “Classic version of this page” at the bottom, to see the original page.</p><p><button class="fs-btn fs-btn-ghost" type="button" id="fs-clear">Reload all data now</button></p>');
     organizeSettings();
@@ -2850,7 +2929,8 @@ window.FS_LS.ready.then(function () { try {
   async function searchIndex() {
     const out = [], seen = new Set();
     const add = x => { const k = x.t.toLowerCase() + '|' + String(x.href || '').replace(/\/+(\?|$)/, '$1'); if (!seen.has(k)) { seen.add(k); out.push(x); } };
-    Object.keys(PAGES).filter(k => k !== 'lantern' || lanternOn()).forEach(k => add({ t: PAGES[k].label, sub: PAGES[k].group || 'Page', href: R[k], icon: PAGES[k].icon }));
+    Object.keys(PAGES).filter(k => k !== 'lantern' || gamesOn().length > 1).forEach(k => add({ t: PAGES[k].label, sub: PAGES[k].group || 'Page', href: R[k], icon: PAGES[k].icon }));
+    gamesOn().forEach(id => add({ t: gameName(id), sub: T('Games'), href: gameHref(id), icon: 'lantern' }));
     const sm = sortedMenu();
     sm.groups.forEach(g => { let h = ''; g.items.forEach(it => { if (it.header) h = it.header; else add({ t: it.label, sub: g.label + (h ? ' › ' + h : ''), href: it.href, ext: it.ext, icon: it.ext ? 'ext' : 'link' }); }); });
     sm.account.forEach(it => add({ t: it.label, sub: 'My account', href: it.href, icon: 'user' }));
@@ -2889,7 +2969,7 @@ window.FS_LS.ready.then(function () { try {
   }
   function show(v) {
     current = v;
-    document.title = T(PAGES[v].label) + ' · Better Portal DVHE';
+    document.title = T(PAGES[v].label) + ' · Mallow for DVHE';
     drawMenus(); setDrawer(false); closeDD(); closePop();
     main().innerHTML = loading();
     PAGES[v].render();
@@ -3033,17 +3113,17 @@ window.FS_LS.ready.then(function () { try {
       else if (t.closest('[data-egg]')) { if (window.FS_MALLOW_RUN) window.FS_MALLOW_RUN.open({ T, coat: settings.mallowCoat || 'havana' }); }
       else if (t.closest('[data-packadd]')) { const f = $('[data-packfile]'); if (f) f.click(); }
       else if (t.closest('[data-lpadd]')) { const f = $('[data-lpfile]'); if (f) f.click(); }
-      else if (t.closest('[data-lpexp]')) lanternExport();
-      else if (t.closest('[data-lpimp]')) { const f = $('[data-lpsave]'); if (f) f.click(); }
+      else if (t.closest('[data-lpexp]')) lanternExport(t.closest('[data-lpexp]').dataset.lpexp);
+      else if (t.closest('[data-lpimp]')) { importFor = t.closest('[data-lpimp]').dataset.lpimp; const f = $('[data-lpsave]'); if (f) f.click(); }
       else if (t.closest('[data-lpreset]') || t.closest('[data-lprest]')) {
-        const b = t.closest('[data-lpreset], [data-lprest]'), reset = b.hasAttribute('data-lpreset');
-        if (b.dataset.armed) { if (reset) lanternReset(); else lanternRestore(); return; }
+        const b = t.closest('[data-lpreset], [data-lprest]'), reset = b.hasAttribute('data-lpreset'), gid = b.dataset.lpreset || b.dataset.lprest;
+        if (b.dataset.armed) { if (reset) lanternReset(gid); else lanternRestore(gid); return; }
         const sp = b.querySelector('span'), was = sp.textContent; b.dataset.armed = '1'; b.classList.add('fs-btn-warn'); sp.textContent = T(reset ? 'Click again to reset' : 'Click again to restore');
         setTimeout(() => { if (!b.isConnected) return; delete b.dataset.armed; b.classList.remove('fs-btn-warn'); sp.textContent = was; }, 4000);
       }
       else if (t.closest('[data-lpdel]')) {
         const b = t.closest('[data-lpdel]');
-        if (b.dataset.armed) { deleteLantern(); return; }
+        if (b.dataset.armed) { deleteLantern(b.dataset.lpdel); return; }
         b.dataset.armed = '1'; b.classList.add('fs-btn-warn'); b.querySelector('span').textContent = T('Click again to delete');
         setTimeout(() => { if (!b.isConnected) return; delete b.dataset.armed; b.classList.remove('fs-btn-warn'); b.querySelector('span').textContent = T('Delete the game'); }, 4000);
       }
@@ -3187,7 +3267,7 @@ window.FS_LS.ready.then(function () { try {
     mode = 'native';
     try { window.stop(); } catch (e) {}
     const html = document.documentElement || document.appendChild(document.createElement('html'));
-    html.innerHTML = '<head><meta charset="utf-8"><title>Better Portal DVHE</title></head><body></body>';
+    html.innerHTML = '<head><meta charset="utf-8"><title>Mallow for DVHE</title></head><body></body>';
     html.lang = 'en';
     addHead();
     document.body.innerHTML = shellHTML();
@@ -3229,7 +3309,7 @@ window.FS_LS.ready.then(function () { try {
           else if (bc && bc.textContent.trim()) { const h = document.createElement('h1'); h.className = 'page-title fs-ptitle'; h.textContent = bc.textContent.trim(); (content.querySelector('.page-content') || content).prepend(h); }
         }
         const title = (content.querySelector('.page-title, h3.page-title, .fs-ptitle') || {}).textContent || document.title;
-        document.title = title.trim().replace(/\s+/g, ' ').slice(0, 60) + ' · Better Portal DVHE';
+        document.title = title.trim().replace(/\s+/g, ' ').slice(0, 60) + ' · Mallow for DVHE';
         wire();
         repairGrid(content);
         tidyTables(content);
@@ -3570,4 +3650,4 @@ window.FS_LS.ready.then(function () { try {
     };
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   };
-} catch (e) { window.FS_APP_ERR = String(e && e.message || e); try { console.error('Better Portal DVHE: interface failed to load', e); } catch (x) {} } });
+} catch (e) { window.FS_APP_ERR = String(e && e.message || e); try { console.error('Mallow for DVHE: interface failed to load', e); } catch (x) {} } });

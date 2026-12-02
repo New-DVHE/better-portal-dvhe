@@ -1,5 +1,5 @@
 #!/bin/bash
-# Publishes a new version of Better Portal DVHE on GitHub, then points the update check and Homebrew to it.
+# Publishes a new version of Mallow for DVHE on GitHub, then points the update check and Homebrew to it.
 #   tools/release.sh [FOLDER]
 # FOLDER holds the files of the new version (default: ~/Downloads):
 #   Better-Portal-DVHE-Alpha.zip                         (required; its builds are signed)
@@ -31,7 +31,7 @@ gh release view "v$ver" -R "$OWNER/$REPO" >/dev/null 2>&1 && die "v$ver is alrea
 echo "Publishing version $ver…"
 files=("$zip"); for f in "$dir"/Better-Portal-DVHE-Overkill-Kibble-Defense*.bpkibble "$dir"/Better-Portal-DVHE-Alpha-firefox-signed.xpi; do [ -f "$f" ] && files+=("$f"); done
 notes="$dir/release-notes.md"; [ -f "$notes" ] || { echo "Version $ver." > "$tmp/notes.md"; notes="$tmp/notes.md"; }
-gh release create "v$ver" -R "$OWNER/$REPO" --title "Better Portal DVHE $ver" --notes-file "$notes" "${files[@]}"
+gh release create "v$ver" -R "$OWNER/$REPO" --title "Mallow for DVHE $ver" --notes-file "$notes" "${files[@]}"
 base="https://github.com/$OWNER/$REPO/releases/download/v$ver"
 sha=$(shasum -a 256 "$zip" | cut -d' ' -f1)
 first_line() { [ -f "$1" ] && sed -n '/[^[:space:]]/{s/^[#*-] *//;p;q;}' "$1" | cut -c1-300 | sed 's/\\/\\\\/g; s/"/\\"/g' || true; }

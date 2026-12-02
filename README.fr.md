@@ -1,4 +1,4 @@
-# Better Portal DVHE
+# Mallow for DVHE
 
 Une refonte personnelle et non officielle du portail étudiant De Vinci (my.devinci.fr), sous forme d’extension de navigateur. Elle n’est ni réalisée ni approuvée par De Vinci Higher Education.
 
@@ -59,4 +59,4 @@ La page fonctionne entièrement dans votre navigateur : vos images ne sont jamai
 
 ## Licence
 
-Le code propre à Better Portal DVHE est sous [licence MIT](LICENSE). Il inclut des composants tiers sous leurs propres licences (WebLLM et Apache TVM sous Apache 2.0, les polices Inter et Space Grotesk sous SIL Open Font License, et quelques petites bibliothèques) : voir [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). La licence ne couvre pas le nom ni les logos De Vinci, qui appartiennent à De Vinci Higher Education.
+Le code propre à Mallow for DVHE est sous [licence MIT](LICENSE). Il inclut des composants tiers sous leurs propres licences (WebLLM et Apache TVM sous Apache 2.0, les polices Inter et Space Grotesk sous SIL Open Font License, et quelques petites bibliothèques) : voir [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). La licence ne couvre pas le nom ni les logos De Vinci, qui appartiennent à De Vinci Higher Education.

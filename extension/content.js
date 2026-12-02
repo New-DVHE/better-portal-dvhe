@@ -18,7 +18,7 @@ window.FS_LS.ready.then(function () {
   } catch (e) {
     // never leave a blank page: keep the classic portal, and let Mallow say what went wrong
     window.FS_BOOT_ERR = String(e && e.message || e);
-    try { console.error('Better Portal DVHE could not start', e); } catch (x) {}
+    try { console.error('Mallow for DVHE could not start', e); } catch (x) {}
     try { const pre = document.getElementById('fs-pre'); if (pre) pre.remove(); } catch (x) {}
     try { if (FS.addButton) FS.addButton(); } catch (x) {}
   }

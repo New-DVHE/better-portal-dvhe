@@ -1756,7 +1756,7 @@ window.FS_LS.ready.then(function () { try {
   let wallImg = null;
   function applyWall() {
     const root = $('#fs'); if (!root) return;
-    if (settings.look === 'minimal') { root.classList.remove('fs-wall'); root.style.removeProperty('--fs-wall'); return; }   // the minimal style has no wallpaper
+    if (settings.look === 'minimal') { root.classList.remove('fs-wall'); root.style.removeProperty('--fs-wall'); wallCss(''); return; }   // the minimal style has no wallpaper
     const id = settings.wall || 'none', W = (window.FS_WALLPAPERS || []).find(w => w.id === id);
     const P = packItem(id);
     const bg = id === 'custom' ? (wallImg ? 'url("' + wallImg + '") center/cover no-repeat, #777' : '') : P ? packBg(P) : (W && W.bg) || '';
@@ -1765,8 +1765,18 @@ window.FS_LS.ready.then(function () { try {
     // the wallpaper is a fixed layer behind the page (#fs::before), not a fixed background: Firefox and Zen draw
     // fixed backgrounds under blurred glass in tiles (visible squares)
     root.style.removeProperty('background'); root.style.removeProperty('background-attachment');
-    if (!bg) { root.style.removeProperty('--fs-wall'); return; }
-    root.style.setProperty('--fs-wall', (settings.dark ? 'linear-gradient(rgba(8,10,12,.42), rgba(8,10,12,.42)), ' : '') + bg);
+    if (!bg) { root.style.removeProperty('--fs-wall'); wallCss(''); return; }
+    const val = (settings.dark ? 'linear-gradient(rgba(8,10,12,.42), rgba(8,10,12,.42)), ' : '') + bg;
+    // Chrome drops a CSS variable over 2 MB (a big Funky GIF), so a big wallpaper goes in its own style rule instead
+    if (val.length < 1.5e6) { root.style.setProperty('--fs-wall', val); wallCss(''); }
+    else { root.style.setProperty('--fs-wall', 'none'); wallCss('#fs.fs-wall::before{background:' + val + '}'); }
+  }
+  function wallCss(text) {
+    let el = document.getElementById('fs-wallcss');
+    if (!text) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('style'); el.id = 'fs-wallcss'; }
+    if (el.textContent !== text) el.textContent = text;
+    (document.head || document.documentElement).appendChild(el);   // after the main styles, so it wins
   }
   function loadWallImg() {
     if (!(typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local)) return;

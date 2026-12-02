@@ -1,10 +1,10 @@
 {
-  "version": "1.65.7",
+  "version": "1.65.8",
   "published": "",
-  "notes": "12 new coats for Mallow: Scottish Fold, Norwegian Forest Cat, Burmese, Chartreux, Manx, Snowshoe, Himalayan, Ocicat, Lykoi, Cornish Rex, American Shorthair and Turkish Van (32 breeds in all). New Special Cat: Loki, a blue point with white mittens (Settings → Mallow).",
-  "notes_fr": "12 nouveaux pelages pour Mallow : Scottish Fold, Chat des forêts norvégiennes, Burmese, Chartreux, Manx, Snowshoe, Himalayen, Ocicat, Lykoi, Cornish Rex, American Shorthair et Turc de Van (32 races en tout). Nouveau Chat spécial : Loki, un blue point aux moufles blanches (Paramètres → Mallow).",
-  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.7/Better-Portal-DVHE-Alpha.zip",
-  "sha256": "6687d6d705c00d4af6c0fcbc3fbbbf91c8ca2c9ab0c90f41d24987ac491c197f",
+  "notes": "Funky wallpapers: big animated pictures (over about 2 MB) now show and move instead of leaving the previous wallpaper. The online Funky Pack Maker also keeps animated WebP and PNG pictures animated.",
+  "notes_fr": "Fonds Funky : les grandes images animées (plus d’environ 2 Mo) s’affichent et bougent au lieu de laisser l’ancien fond d’écran. Le Créateur de pack Funky en ligne garde aussi les images WebP et PNG animées.",
+  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v1.65.8/Better-Portal-DVHE-Alpha.zip",
+  "sha256": "774fbfbe929dc6c19d093dc9319d32faba830b37a4541cd07ced144ff4fc3f16",
   "xpi": "",
-  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.7"
+  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v1.65.8"
 }

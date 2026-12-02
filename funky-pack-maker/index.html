@@ -58,7 +58,7 @@
   <div class="bar" style="margin-top:12px">
     <button type="button" id="save" class="main" data-t="save" disabled>Download the pack</button>
   </div>
-  <p class="note" data-t="note">Only use pictures you made yourself, or ones you are allowed to share. Up to 24 pictures. Large pictures are shrunk to 2400 px. Animated GIFs stay animated, up to about 3 MB each, and hold still when the computer asks for less motion.</p>
+  <p class="note" data-t="note">Only use pictures you made yourself, or ones you are allowed to share. Up to 24 pictures. Large pictures are shrunk to 2400 px. Animated pictures (GIF, WebP or PNG) stay animated, up to about 3 MB each, and hold still when the computer asks for less motion.</p>
   <input type="file" id="pics" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
   <input type="file" id="pack" accept=".bpwall,.json,application/json" hidden>
 </main>
@@ -71,19 +71,19 @@
     title: 'Créateur de pack Funky', add: 'Ajouter des images', open: 'Ouvrir un pack existant', save: 'Télécharger le pack',
     intro: 'Créez votre propre pack de fonds d’écran Funky pour Better Portal DVHE. Ajoutez des images, nommez-les, puis téléchargez le pack et ajoutez-le dans l’extension (Paramètres → Fond d’écran → Funky). Tout se passe dans cette page : vos images ne sont jamais envoyées.',
     drop: 'Déposez des images ici (JPEG, PNG, WebP ou GIF)',
-    note: 'N’utilisez que des images que vous avez faites vous-même ou que vous avez le droit de partager. Jusqu’à 24 images. Les grandes images sont réduites à 2400 px. Les GIF animés restent animés, jusqu’à environ 3 Mo chacun, et restent fixes quand l’ordinateur demande moins d’animations.',
+    note: 'N’utilisez que des images que vous avez faites vous-même ou que vous avez le droit de partager. Jusqu’à 24 images. Les grandes images sont réduites à 2400 px. Les images animées (GIF, WebP ou PNG) restent animées, jusqu’à environ 3 Mo chacune, et restent fixes quand l’ordinateur demande moins d’animations.',
     name: 'Nom', nameFr: 'Nom en français (facultatif)', fit: 'Cadrage', cover: 'Remplir l’écran', contain: 'Image entière', color: 'Couleur autour',
-    remove: 'Retirer', animated: 'GIF animé', count: n => n + ' / 24 images',
+    remove: 'Retirer', animated: 'Image animée', count: n => n + ' / 24 images',
     full: 'Le pack est plein (24 images au maximum).', notPic: f => '« ' + f + ' » n’est pas une image utilisable.',
-    gifBig: f => '« ' + f + ' » est trop lourd pour un GIF animé (environ 3 Mo au maximum).',
+    gifBig: f => '« ' + f + ' » est trop lourd pour une image animée (environ 3 Mo au maximum).',
     noName: 'Donnez un nom à chaque image.', tooBig: 'Le pack dépasse 16 Mo : retirez ou réduisez quelques images.',
     badPack: 'Ce fichier n’est pas un pack Funky.', loaded: n => n + ' image(s) chargée(s) depuis le pack.', saved: 'Pack téléchargé. Ajoutez-le dans l’extension : Paramètres → Fond d’écran → Funky.'
   };
   const EN = {
     name: 'Name', nameFr: 'French name (optional)', fit: 'Fit', cover: 'Fill the screen', contain: 'Whole picture', color: 'Colour around',
-    remove: 'Remove', animated: 'Animated GIF', count: n => n + ' / 24 pictures',
+    remove: 'Remove', animated: 'Animated picture', count: n => n + ' / 24 pictures',
     full: 'The pack is full (24 pictures at most).', notPic: f => '“' + f + '” isn’t a usable picture.',
-    gifBig: f => '“' + f + '” is too big for an animated GIF (about 3 MB at most).',
+    gifBig: f => '“' + f + '” is too big for an animated picture (about 3 MB at most).',
     noName: 'Give every picture a name.', tooBig: 'The pack is over 16 MB: remove or shrink a few pictures.',
     badPack: 'That file isn’t a Funky pack.', loaded: n => n + ' picture(s) loaded from the pack.', saved: 'Pack downloaded. Add it in the extension: Settings → Wallpaper → Funky.'
   };
@@ -131,6 +131,21 @@
     for (const q of [.8, .65, .5]) { const u = canvasOf(img, 1600).toDataURL('image/jpeg', q); if (u.length < MAX_STILL) return u; }
     return '';
   }
+  // animated WebP (VP8X animation flag) and animated PNG (an acTL chunk before the image data) must be kept as they are:
+  // drawing them on a canvas keeps only the first frame
+  async function isAnimated(file) {
+    const b = new Uint8Array(await file.slice(0, 1 << 20).arrayBuffer()), tag = (o, t) => t.split('').every((c, k) => b[o + k] === c.charCodeAt(0));
+    if (file.type === 'image/webp') return tag(0, 'RIFF') && tag(8, 'WEBP') && tag(12, 'VP8X') && !!(b[20] & 2);
+    if (file.type === 'image/png') {
+      for (let o = 8; o + 8 <= b.length;) {
+        const len = ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+        if (tag(o + 4, 'acTL')) return true;
+        if (tag(o + 4, 'IDAT')) return false;
+        o += 12 + len;
+      }
+    }
+    return false;
+  }
   function nameFrom(file) { const n = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim(); return (n.charAt(0).toUpperCase() + n.slice(1)).slice(0, 40); }
 
   async function addFiles(files) {
@@ -141,7 +156,7 @@
       try {
         const url = await readURL(f), img = await loadImg(url), probe = canvasOf(img, 64);
         const item = { id: '', name: nameFrom(f), name_fr: '', fit: 'cover', color: cornerColor(probe), img: '', still: '' };
-        if (f.type === 'image/gif') {
+        if (f.type === 'image/gif' || await isAnimated(f)) {
           if (url.length >= MAX_IMG) { status(L('gifBig')(f.name), true); continue; }
           item.img = url; item.still = stillOf(img); item.gif = true;
         } else {
@@ -163,7 +178,7 @@
       if (!p || p.format !== 'bpdvhe-wallpack' || !Array.isArray(p.items)) return status(L('badPack'), true);
       const got = p.items.filter(i => i && typeof i.img === 'string' && IMG_RE.test(i.img) && i.img.length < MAX_IMG).slice(0, MAX_ITEMS).map(i => ({
         id: '', name: String(i.name || '').slice(0, 40), name_fr: String(i.name_fr || '').slice(0, 40), fit: i.fit === 'contain' ? 'contain' : 'cover',
-        color: /^#[0-9a-fA-F]{6}$/.test(i.color || '') ? i.color : '#777777', img: i.img, still: typeof i.still === 'string' ? i.still : '', gif: /^data:image\/gif/.test(i.img) }));
+        color: /^#[0-9a-fA-F]{6}$/.test(i.color || '') ? i.color : '#777777', img: i.img, still: typeof i.still === 'string' ? i.still : '', gif: !!i.still || /^data:image\/gif/.test(i.img) }));
       if (!got.length) return status(L('badPack'), true);
       items = []; got.forEach(i => { i.id = uniqueId(i.name); items.push(i); });
       render(); status(L('loaded')(items.length));
@@ -204,7 +219,7 @@
     const pack = { format: 'bpdvhe-wallpack', v: 1, id: 'funky', name: 'Funky', items: items.map(i => {
       const o = { id: i.id, name: i.name.trim(), img: i.img };
       if (i.name_fr.trim()) o.name_fr = i.name_fr.trim();
-      if (i.gif && i.still) o.still = i.still;
+      if (i.still) o.still = i.still;
       o.fit = i.fit; o.color = i.color; return o;
     }) };
     const text = JSON.stringify(pack);

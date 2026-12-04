@@ -176,7 +176,7 @@ Personnalisation :
 - **Fond d’écran :** 50 fonds d’écran ou votre propre image, et l’intensité du flou des encadrés en verre.
   - **Pack Funky (facultatif) :** trois images en plus, fournies dans un téléchargement à part, `Better-Portal-DVHE-Funky-pack.bpwall`, pour que l’extension reste légère. Dans Paramètres → Fond d’écran → Funky, cliquez sur **Ajouter le pack Funky** et choisissez le fichier. **Supprimer le pack Funky** (deux clics) le retire du navigateur ; si l’une de ses images était votre fond d’écran, le fond d’écran revient à « Aucun ». Le pack reste installé lors des mises à jour.
 - **Mallow :** activé ou non, sa taille, son pelage (32 races, plus les Chats spéciaux Ponyo, Patachon, Loki, Maddy, Maloo et Bernard), et *Présente-toi, Mallow*.
-- **Vos liens d’accès rapide :** choisissez des pages du portail dans une liste ou ajoutez un autre site ; retirez-les depuis la barre de gauche.
+- **Vos liens d’accès rapide :** choisissez des pages du portail dans une liste ou ajoutez un autre site ; retirez-les depuis la barre de gauche. Pour passer directement à votre Dashboard Notes ESILV, ajoutez l’adresse qui vous a été communiquée comme site web externe.
 
 Pour voir la version d’origine d’une page, utilisez **Version classique de cette page** en bas, ou ajoutez `?fsclassic=1` à l’adresse.
 

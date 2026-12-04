@@ -341,7 +341,8 @@
     'Each theme sets the menu bar, the buttons and tabs, and the page tint. Works with dark mode too.': 'Chaque thème définit la barre de menu, les boutons et onglets, et la teinte des pages. Fonctionne aussi en mode sombre.',
     'The extension uses the same language as the portal. Changing it here changes the portal’s language too.': 'L’extension utilise la même langue que le portail. La changer ici change aussi la langue du portail.',
     'Data': 'Données', 'Reload all data now': 'Recharger toutes les données', 'Language': 'Langue',
-    'Your quick-access links': 'Vos liens d’accès rapide', 'No links yet. Use “Add a link” at the bottom of the quick-access bar on the left to add any page or website.': 'Aucun lien pour l’instant. Utilisez « Ajouter un lien » en bas de la barre d’accès rapide à gauche pour ajouter une page ou un site.',
+    'Your quick-access links': 'Vos liens d’accès rapide', 'Add your Notes ESILV Dashboard address as an outside website to open it from every portal page.': 'Ajoutez l’adresse de votre Dashboard Notes ESILV comme site web externe pour l’ouvrir depuis chaque page du portail.',
+    'No links yet. Use “Add a link” at the bottom of the quick-access bar on the left to add any page or website.': 'Aucun lien pour l’instant. Utilisez « Ajouter un lien » en bas de la barre d’accès rapide à gauche pour ajouter une page ou un site.',
     'Move up': 'Monter', 'Move down': 'Descendre',
     'AI summaries (Campus news)': 'Résumés par IA (actualités du campus)', 'AI summaries': 'Résumés par IA', 'AI model': 'Modèle d’IA', 'Summarize posts with the AI': 'Résumer les publications avec l’IA',
     'A small AI model runs inside this browser, on your own computer, to summarize long Viva Engage posts. Nothing is sent to an online AI. It is downloaded once from Hugging Face, then works offline.':

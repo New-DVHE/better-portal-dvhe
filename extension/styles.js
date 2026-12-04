@@ -1,12 +1,12 @@
-/* Fellowship portal — look & feel carried over from the Design Thinking prototype:
-   Inter + Space Grotesk, white cards on #F4F5F3, slate ink #2E4A55, school colours
-   red #7A1F2B / green #1E4A3B / purple #5B2A86, coloured sidebar set in Settings. */
+/* Extension palette, with the Notes ESILV theme shared with the Dashboard. */
 window.FS_CSS = `
 #fs,#fs-main,.fs-foot,.fs-body,.fs-content,.fs-quick,.fs-quick *,#fs .fs-top *,#fs .fs-drawer *,#fs .fs-pop *,#fs .fs-foot *,#fs-main > :not(.fs-skinned),#fs-main > :not(.fs-skinned) *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:#F4F5F3;overflow-x:clip}
 #fs{--brand:#7A1F2B;--bg:#F4F5F3;--card:#FFFFFF;--soft:#F7F8F7;--line:#E3E7E9;--line2:#EEF1F2;--ink:#1A1F24;--ink2:#2A3238;--muted:#5C6A72;--slate:#2E4A55;--hover:#F1F3F4;
   display:flex;flex-direction:column;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 'FS Inter',Inter,system-ui,sans-serif}
 #fs[data-theme=dark]{--bg:#121517;--card:#1C2226;--soft:#242B30;--line:#2E373D;--line2:#2A3237;--ink:#E8ECEE;--ink2:#D2D9DD;--muted:#9AA7AE;--slate:#A8C8D4;--hover:#242B30}
+#fs[data-palette=fellowship]{--card:#FFFFFF;--line:#E3E5EB;--line2:#EEF0F4;--ink:#121317;--ink2:#55596A;--muted:#636777;--hover:#E9EBF0}
+#fs[data-palette=fellowship][data-theme=dark]{--bg:#0E0F12;--card:#17181C;--soft:#22242A;--line:#272A31;--line2:#272A31;--ink:#F3F4F6;--ink2:#AEB2BC;--muted:#9397A2;--hover:#22242A}
 #fs a{color:var(--slate)}
 #fs button,#fs input,#fs select{font:inherit;color:inherit}
 #fs :focus-visible{outline:2px solid var(--brand);outline-offset:2px}

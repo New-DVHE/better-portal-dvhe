@@ -169,7 +169,7 @@ General:
 - **Reload all data now.**
 
 Customization:
-- **Theme and banner:** 14 colour themes, plus the banner's colour (19 or your own) and style (solid, gradient or glass).
+- **Theme and banner:** 14 colour themes, including Notes ESILV, shared with the Dashboard, plus the banner's colour (19 or your own) and style (solid, gradient or glass).
 - **Dark mode.**
 - **Class colours by building:** one switch. Classes on campus take the colour of their building (A blue, B purple, C teal), a darker shade the higher the floor; the room tells both (PARC-A305 → building A, floor 3). Other rooms are grey, online classes orange, your own events green, exams red. Off, every class on campus is the same blue.
 - **Style:** Standard, or Minimal: every page as a clean line drawing in the Space Grotesk typeface (white sheet with a dot grid, thin outlines, no colours or shadows). Works with dark mode; wallpapers and themes pause while it is on.

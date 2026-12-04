@@ -35,7 +35,7 @@ window.FS_LS.ready.then(function () { try {
   const SKEY = 'fellowship.settings';
   // Themes: a combination of header colour, accent (buttons, tabs) and page tint
   const THEMES = [
-    { id: 'fellowship', name: 'Fellowship', note: 'The prototype: burgundy with slate', brand: '#7A1F2B', accent: '#2E4A55', accentDark: '#A8C8D4', bg: '#F4F5F3', soft: '#F7F8F7' },
+    { id: 'fellowship', name: 'Notes ESILV', note: 'Shared with the Notes ESILV dashboard', brand: '#121317', accent: '#2B50C4', accentDark: '#A3BCFF', bg: '#F2F3F7', soft: '#E9EBF0' },
     { id: 'forest', name: 'Forest', note: 'Deep green with moss', brand: '#1E4A3B', accent: '#3E6B57', accentDark: '#A9D2BD', bg: '#F2F4F0', soft: '#F6F7F4' },
     { id: 'twilight', name: 'Twilight', note: 'Purple with indigo', brand: '#5B2A86', accent: '#3D3A6E', accentDark: '#C3BEF0', bg: '#F4F2F7', soft: '#F8F6FA' },
     { id: 'ocean', name: 'Ocean', note: 'Navy blue with teal', brand: '#1F4E79', accent: '#21707A', accentDark: '#9ED3D9', bg: '#F1F4F7', soft: '#F5F8FA' },
@@ -105,6 +105,7 @@ window.FS_LS.ready.then(function () { try {
     if (!root) return;
     const t = theme();
     root.dataset.theme = settings.dark ? 'dark' : 'light';
+    root.dataset.palette = settings.theme;
     const minimal = settings.look === 'minimal';
     root.classList.toggle('fs-min', minimal);
     if (window.FS_MALLOW) window.FS_MALLOW.setDark(settings.dark);

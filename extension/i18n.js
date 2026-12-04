@@ -358,7 +358,8 @@
     'Burnt orange with plum': 'Orange brûlé et prune', 'Cherry pink with slate': 'Rose cerise et ardoise', 'Teal green with coral': 'Vert d’eau et corail', 'Royal blue with crimson': 'Bleu roi et cramoisi',
     'Deep plum with sage': 'Prune profonde et sauge', 'Petrol blue with turquoise': 'Bleu pétrole et turquoise', 'Coffee brown with caramel': 'Brun café et caramel', 'Steel blue with pine': 'Bleu acier et pin',
     'Forest': 'Forêt', 'Twilight': 'Crépuscule', 'Ocean': 'Océan', 'Terracotta': 'Terracotta', 'Graphite': 'Graphite', 'Sunset': 'Coucher de soleil', 'Sakura': 'Sakura', 'Mint': 'Menthe',
-    'Royal': 'Royal', 'Aubergine': 'Aubergine', 'Lagoon': 'Lagon', 'Espresso': 'Espresso', 'Nordic': 'Nordique', 'Fellowship': 'Fellowship',
+    'Royal': 'Royal', 'Aubergine': 'Aubergine', 'Lagoon': 'Lagon', 'Espresso': 'Espresso', 'Nordic': 'Nordique', 'Notes ESILV': 'Notes ESILV',
+    'Shared with the Notes ESILV dashboard': 'Partagée avec le Dashboard Notes ESILV',
 
     // ---- campus news
     'What’s coming up in your Viva Engage communities: one post per thread, summarized on this computer.': 'Ce qui arrive dans vos communautés Viva Engage : une publication par fil, résumée sur cet ordinateur.',

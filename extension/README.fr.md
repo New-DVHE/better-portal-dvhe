@@ -169,7 +169,7 @@ Général :
 - **Recharger toutes les données.**
 
 Personnalisation :
-- **Thème et bandeau :** 14 thèmes de couleur, plus la couleur du bandeau (19 ou la vôtre) et son style (uni, dégradé ou verre).
+- **Thème et bandeau :** 14 thèmes de couleur, dont Notes ESILV, palette partagée avec le Dashboard, plus la couleur du bandeau (19 ou la vôtre) et son style (uni, dégradé ou verre).
 - **Mode sombre.**
 - **Couleurs des cours par bâtiment :** un seul interrupteur. Les cours sur le campus prennent la couleur de leur bâtiment (A bleu, B violet, C turquoise), plus foncée à mesure que l’étage monte ; la salle indique les deux (PARC-A305 → bâtiment A, 3e étage). Les autres salles sont grises, les cours en ligne orange, vos événements verts, les examens rouges. Désactivé, tous les cours sur le campus sont du même bleu.
 - **Style :** Standard, ou Minimal : toutes les pages en dessin au trait épuré, en police Space Grotesk (feuille blanche à grille de points, contours fins, sans couleurs ni ombres). Fonctionne avec le mode sombre ; les fonds d’écran et les thèmes sont en pause tant qu’il est actif.

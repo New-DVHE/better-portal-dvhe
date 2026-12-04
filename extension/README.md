@@ -176,7 +176,7 @@ Customization:
 - **Wallpaper:** 50 wallpapers or your own picture, and how strongly the glass boxes blur it.
   - **Funky pack (optional):** three extra pictures that come as a separate download, `Better-Portal-DVHE-Funky-pack.bpwall`, so the extension stays light. In Settings → Wallpaper → Funky, press **Add the Funky pack** and pick the file. **Delete the Funky pack** (press twice) removes it from the browser; if one of its pictures was your wallpaper, the wallpaper goes back to none. The pack stays installed through updates.
 - **Mallow:** on/off, his size, his coat (32 breeds, plus the Special Cats Ponyo, Patachon, Loki, Maddy, Maloo and Bernard), and *Introduce yourself, Mallow*.
-- **Your quick-access links:** pick portal pages from a list or add another website; remove them from the left bar.
+- **Your quick-access links:** pick portal pages from a list or add another website; remove them from the left bar. To jump to your Notes ESILV Dashboard, add the address you were given as an outside website.
 
 To see the original version of any page, use **Classic version of this page** at the bottom, or add `?fsclassic=1` to the address.
 
